@@ -1,0 +1,28 @@
+# Weather logistics examples
+PREFIX tus: <http://data.example.org/ontology/tehran-urban-services#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Find water accumulation points and their depth
+SELECT ?accumulation ?depth ?wkt
+WHERE {
+  ?accumulation a tus:WaterAccumulation ;
+               tus:accumulationDepth ?depth ;
+               geo:hasGeometry/geo:asWKT ?wkt .
+}
+
+# Snow removal processes addressing snow accumulation
+SELECT ?process ?snow ?equipment
+WHERE {
+  ?process a tus:SnowRemovalProcess ;
+           tus:addressesAccumulation ?snow ;
+           tus:usesEquipment ?equipment .
+  ?snow a tus:SnowAccumulation .
+}
+
+# Readiness required for rainy conditions
+SELECT ?condition ?readiness
+WHERE {
+  ?condition a tus:RainyCondition ;
+             tus:requiresReadiness ?readiness .
+}

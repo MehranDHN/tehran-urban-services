@@ -1,0 +1,106 @@
+@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://data.example.org/ontology/tehran-urban-services>
+    a owl:Ontology ;
+    rdfs:label "Tehran Urban Services Core Ontology"@en ;
+    rdfs:comment "Modular core ontology for Tehran Municipality Urban Services Deputy. Abstract concepts for GIS-centric urban maintenance, waste, roads, barriers, etc."@en ;
+    owl:versionInfo "0.1" ;
+    owl:imports <http://www.opengis.net/ont/geosparql> .
+
+# =====================
+# Core Classes
+# =====================
+
+tus:UrbanFeature a owl:Class ;
+    rdfs:subClassOf geo:Feature ;
+    rdfs:label "Urban Feature"@en , "عارضه شهری"@fa ;
+    rdfs:comment "Any spatially located feature relevant to urban services."@en .
+
+tus:ServiceProcess a owl:Class ;
+    rdfs:label "Service Process"@en , "فرآیند خدماتی"@fa ;
+    rdfs:comment "Operational process such as cleaning, collection, maintenance, inspection."@en .
+
+tus:Observation a owl:Class ;
+    rdfs:subClassOf sosa:Observation ;
+    rdfs:label "Observation"@en , "مشاهده"@fa , "گزارش"@fa ;
+    rdfs:comment "Real-time or static observation/report about a feature or process."@en .
+
+tus:LegacyRecord a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Legacy Record"@en , "رکورد میراثی"@fa , "سابقه قدیمی"@fa ;
+    rdfs:comment "Wrapper for data originating from legacy systems with provenance."@en .
+
+tus:Organization a owl:Class ;
+    rdfs:label "Organization"@en , "سازمان"@fa .
+
+tus:Agent a owl:Class ;
+    rdfs:label "Agent"@en , "عامل"@fa , "کنشگر"@fa .
+
+# =====================
+# Domain-relevant subclasses (core level)
+# =====================
+
+tus:WasteRelatedFeature a owl:Class ;
+    rdfs:subClassOf tus:UrbanFeature ;
+    rdfs:label "Waste Related Feature"@en , "عارضه مرتبط با پسماند"@fa .
+
+tus:RoadRelatedFeature a owl:Class ;
+    rdfs:subClassOf tus:UrbanFeature ;
+    rdfs:label "Road Related Feature"@en , "عارضه مرتبط با معبر"@fa .
+
+tus:Barrier a owl:Class ;
+    rdfs:subClassOf tus:UrbanFeature ;
+    rdfs:label "Barrier"@en , "سد معبر"@fa , "مانع"@fa ;
+    rdfs:comment "Temporary or permanent road barrier or obstruction."@en .
+
+# =====================
+# Properties
+# =====================
+
+tus:hasGeometry a owl:ObjectProperty ;
+    rdfs:subPropertyOf geo:hasGeometry ;
+    rdfs:domain tus:UrbanFeature ;
+    rdfs:range geo:Geometry ;
+    rdfs:label "has geometry"@en , "دارای هندسه"@fa .
+
+tus:locatedIn a owl:ObjectProperty ;
+    rdfs:domain tus:UrbanFeature ;
+    rdfs:range tus:UrbanFeature ;
+    rdfs:label "located in"@en , "واقع در"@fa .
+
+tus:hasObservation a owl:ObjectProperty ;
+    rdfs:domain tus:UrbanFeature ;
+    rdfs:range tus:Observation ;
+    rdfs:label "has observation"@en , "دارای مشاهده"@fa .
+
+tus:performedBy a owl:ObjectProperty ;
+    rdfs:domain tus:ServiceProcess ;
+    rdfs:range tus:Agent ;
+    rdfs:label "performed by"@en , "انجام شده توسط"@fa .
+
+tus:affectsFeature a owl:ObjectProperty ;
+    rdfs:domain tus:ServiceProcess ;
+    rdfs:range tus:UrbanFeature ;
+    rdfs:label "affects feature"@en , "تأثیر بر عارضه"@fa .
+
+tus:sourceSystem a owl:DatatypeProperty ;
+    rdfs:domain tus:LegacyRecord ;
+    rdfs:range xsd:string ;
+    rdfs:label "source system"@en , "سامانه مبدأ"@fa .
+
+tus:dataFreshness a owl:DatatypeProperty ;
+    rdfs:domain tus:Observation ;
+    rdfs:range xsd:dateTime ;
+    rdfs:label "data freshness"@en , "تازگی داده"@fa ;
+    rdfs:comment "Timestamp of the observation or report."@en .
+
+# Spatial and temporal alignment notes are left for GeoSPARQL and OWL-Time imports.

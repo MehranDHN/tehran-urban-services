@@ -1,0 +1,123 @@
+@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+
+<http://data.example.org/ontology/tehran-urban-services/weather-logistics>
+    a owl:Ontology ;
+    rdfs:label "Weather Logistics and Readiness Module"@en , "ماژول آمادگی لجستیکی شرایط جوی"@fa ;
+    rdfs:comment "Sample extension for logistical readiness under rainy and snowy weather conditions, covering water accumulation and snow removal."@en ;
+    owl:imports <http://data.example.org/ontology/tehran-urban-services> .
+
+# =====================
+# Weather Conditions
+# =====================
+
+tus:WeatherCondition a owl:Class ;
+    rdfs:label "Weather Condition"@en , "شرایط جوی"@fa ;
+    rdfs:comment "Atmospheric condition affecting urban services operations."@en .
+
+tus:RainyCondition a owl:Class ;
+    rdfs:subClassOf tus:WeatherCondition ;
+    rdfs:label "Rainy Condition"@en , "شرایط بارانی"@fa .
+
+tus:SnowyCondition a owl:Class ;
+    rdfs:subClassOf tus:WeatherCondition ;
+    rdfs:label "Snowy Condition"@en , "شرایط برفی"@fa .
+
+# =====================
+# Water Accumulation & Snow
+# =====================
+
+tus:WaterAccumulation a owl:Class ;
+    rdfs:subClassOf tus:UrbanFeature ;
+    rdfs:label "Water Accumulation"@en , "آبگرفتگی"@fa ;
+    rdfs:comment "Ponding or flooding of water on roads, sidewalks, or channels."@en .
+
+tus:SnowAccumulation a owl:Class ;
+    rdfs:subClassOf tus:UrbanFeature ;
+    rdfs:label "Snow Accumulation"@en , "تجمع برف"@fa ;
+    rdfs:comment "Snow cover or pile on road surfaces requiring clearance."@en .
+
+# =====================
+# Processes for Readiness & Response
+# =====================
+
+tus:SnowRemovalProcess a owl:Class ;
+    rdfs:subClassOf tus:ServiceProcess ;
+    rdfs:label "Snow Removal Process"@en , "فرآیند برف‌روبی"@fa ;
+    rdfs:comment "Operational process of clearing snow from roads and public spaces."@en .
+
+tus:WaterDrainageProcess a owl:Class ;
+    rdfs:subClassOf tus:ServiceProcess ;
+    rdfs:label "Water Drainage Process"@en , "فرآیند تخلیه آب"@fa , "لایروبی و رفع آبگرفتگی"@fa ;
+    rdfs:comment "Process of removing accumulated water, including pumping and channel cleaning."@en .
+
+tus:LogisticalReadiness a owl:Class ;
+    rdfs:label "Logistical Readiness"@en , "آمادگی لجستیکی"@fa ;
+    rdfs:comment "Preparedness state of equipment, teams, and resources for adverse weather."@en .
+
+# =====================
+# Equipment & Resources
+# =====================
+
+tus:SnowRemovalEquipment a owl:Class ;
+    rdfs:subClassOf tus:UrbanFeature ;
+    rdfs:label "Snow Removal Equipment"@en , "ماشین‌آلات برف‌روبی"@fa ;
+    rdfs:comment "Vehicles and tools such as snow plows, salt spreaders, brushes."@en .
+
+tus:WaterPumpingEquipment a owl:Class ;
+    rdfs:subClassOf tus:UrbanFeature ;
+    rdfs:label "Water Pumping Equipment"@en , "تجهیزات تخلیه آب"@fa .
+
+# =====================
+# Properties
+# =====================
+
+tus:hasWeatherImpact a owl:ObjectProperty ;
+    rdfs:domain tus:UrbanFeature ;
+    rdfs:range tus:WeatherCondition ;
+    rdfs:label "has weather impact"@en , "تحت تأثیر شرایط جوی"@fa .
+
+tus:causesAccumulation a owl:ObjectProperty ;
+    rdfs:domain tus:WeatherCondition ;
+    rdfs:range tus:UrbanFeature ;
+    rdfs:label "causes accumulation"@en , "موجب تجمع"@fa ;
+    rdfs:comment "Links rainy condition to water accumulation or snowy to snow accumulation."@en .
+
+tus:addressesAccumulation a owl:ObjectProperty ;
+    rdfs:domain tus:ServiceProcess ;
+    rdfs:range tus:UrbanFeature ;
+    rdfs:label "addresses accumulation"@en , "رفع تجمع"@fa ;
+    rdfs:comment "Process that clears water or snow accumulation."@en .
+
+tus:requiresReadiness a owl:ObjectProperty ;
+    rdfs:domain tus:WeatherCondition ;
+    rdfs:range tus:LogisticalReadiness ;
+    rdfs:label "requires readiness"@en , "نیازمند آمادگی"@fa .
+
+tus:usesEquipment a owl:ObjectProperty ;
+    rdfs:domain tus:ServiceProcess ;
+    rdfs:range tus:UrbanFeature ;
+    rdfs:label "uses equipment"@en , "استفاده از تجهیزات"@fa .
+
+tus:accumulationDepth a owl:DatatypeProperty ;
+    rdfs:domain tus:WaterAccumulation ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "accumulation depth (cm)"@en , "عمق آبگرفتگی (سانتی‌متر)"@fa .
+
+tus:snowDepth a owl:DatatypeProperty ;
+    rdfs:domain tus:SnowAccumulation ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "snow depth (cm)"@en , "عمق برف (سانتی‌متر)"@fa .
+
+# Example usage pattern:
+# :rain-event a tus:RainyCondition ;
+#     tus:causesAccumulation :water-spot-1 ;
+#     tus:requiresReadiness :readiness-plan-district-5 .
+#
+# :snow-clearing-route a tus:SnowRemovalProcess ;
+#     tus:addressesAccumulation :snow-pile-main-street ;
+#     tus:usesEquipment :snow-plow-12 ;
+#     tus:performedBy :winter-team-north .

@@ -1,0 +1,42 @@
+@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+
+<http://data.example.org/ontology/tehran-urban-services/road-barrier>
+    a owl:Ontology ;
+    rdfs:label "Road and Barrier Module"@en ;
+    owl:imports <http://data.example.org/ontology/tehran-urban-services> .
+
+tus:RoadSegment a owl:Class ;
+    rdfs:subClassOf tus:RoadRelatedFeature ;
+    rdfs:label "Road Segment"@en , "قطعه معبر"@fa ;
+    rdfs:comment "Portion of a road or street relevant for maintenance and cleaning."@en .
+
+tus:TemporaryBarrier a owl:Class ;
+    rdfs:subClassOf tus:Barrier ;
+    rdfs:label "Temporary Barrier"@en , "سد معبر موقت"@fa .
+
+tus:PermanentBarrier a owl:Class ;
+    rdfs:subClassOf tus:Barrier ;
+    rdfs:label "Permanent Barrier"@en , "سد معبر دائم"@fa .
+
+tus:CleaningProcess a owl:Class ;
+    rdfs:subClassOf tus:ServiceProcess ;
+    rdfs:label "Street Cleaning Process"@en , "فرآیند نظافت معابر"@fa , "رفت‌وروب"@fa .
+
+tus:surfaceCondition a owl:DatatypeProperty ;
+    rdfs:domain tus:RoadSegment ;
+    rdfs:range xsd:string ;
+    rdfs:label "surface condition"@en , "وضعیت سطح معبر"@fa ;
+    rdfs:comment "e.g. clean, dirty, snow-covered, damaged, flooded."@en .
+
+tus:blocksRoad a owl:ObjectProperty ;
+    rdfs:domain tus:Barrier ;
+    rdfs:range tus:RoadSegment ;
+    rdfs:label "blocks road"@en , "مسدودکننده معبر"@fa .
+
+# OSM alignment examples:
+# highway=* → tus:RoadSegment
+# barrier=* or obstruction → tus:Barrier

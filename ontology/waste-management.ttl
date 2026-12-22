@@ -1,0 +1,39 @@
+@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+
+<http://data.example.org/ontology/tehran-urban-services/waste>
+    a owl:Ontology ;
+    rdfs:label "Waste Management Module"@en ;
+    owl:imports <http://data.example.org/ontology/tehran-urban-services> .
+
+tus:WasteBin a owl:Class ;
+    rdfs:subClassOf tus:WasteRelatedFeature ;
+    rdfs:label "Waste Bin"@en , "مخزن پسماند"@fa ;
+    rdfs:comment "Container for municipal solid waste collection."@en .
+
+tus:WasteTruck a owl:Class ;
+    rdfs:subClassOf tus:UrbanFeature ;
+    rdfs:label "Waste Collection Truck"@en .
+
+tus:CollectionRoute a owl:Class ;
+    rdfs:subClassOf tus:ServiceProcess ;
+    rdfs:label "Waste Collection Route"@en .
+
+tus:WasteType a owl:Class ;
+    rdfs:label "Waste Type"@en ;
+    rdfs:comment "e.g. organic, dry, hazardous, construction."@en .
+
+tus:hasFillLevel a owl:DatatypeProperty ;
+    rdfs:domain tus:WasteBin ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Percentage fill level (0-100), typically from sensor."@en .
+
+tus:servesBin a owl:ObjectProperty ;
+    rdfs:domain tus:CollectionRoute ;
+    rdfs:range tus:WasteBin .
+
+# Example OSM alignment comment:
+# amenity=waste_basket or amenity=waste_disposal → tus:WasteBin

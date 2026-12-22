@@ -67,14 +67,15 @@ The Deputy of Urban Services and Environment is one of the oldest and most opera
 - Spatial: Use `geo:Feature` and geometries.
 
 ### Suggested Modules
-1. **Core** (`tus-core`) — Abstract entities, spatial, temporal, provenance.
+1. **Core** (`tus-core`) — Abstract entities, spatial, temporal, provenance. **Includes bilingual (English/Persian) labels on classes and properties.**
 2. **WasteManagement** — Bins, collection routes, trucks, processing plants, waste types.
 3. **RoadAndBarrier** — Road segments, cleaning status, barriers (temporary/permanent), surface condition.
-4. **GreenSpace** — Parks, trees, irrigation.
-5. **Environmental** — Pollution sensors, air/water quality.
-6. **BusinessOccupations** — Street vendors, markets, related regulations.
+4. **WeatherLogistics** (`weather-logistics.ttl`) — **Sample extension** for logistical readiness under rainy and snowy conditions: water accumulation (آبگرفتگی), snow accumulation, snow removal (برف‌روبی), water drainage processes, equipment, and readiness states.
+5. **GreenSpace** — Parks, trees, irrigation.
+6. **Environmental** — Pollution sensors, air/water quality.
+7. **BusinessOccupations** — Street vendors, markets, related regulations.
 
-Modules import the Core and can be developed independently then integrated.
+Modules import the Core and can be developed independently then integrated. All core and sample modules provide Persian translations for entities and object properties to support local use.
 
 ## 4. Pipeline Architecture
 
@@ -239,9 +240,10 @@ This repository is structured to support immediate prototyping and community con
 /
 ├── README.md                 # This assessment report
 ├── ontology/
-│   ├── tus-core.ttl          # Core abstract ontology
+│   ├── tus-core.ttl          # Core abstract ontology (bilingual labels)
 │   ├── waste-management.ttl  # Sample domain module
-│   └── road-barrier.ttl      # Sample domain module
+│   ├── road-barrier.ttl      # Sample domain module
+│   └── weather-logistics.ttl # Sample: rainy/snowy logistical readiness, water accumulation, snow removal
 ├── samples/
 │   └── sample-queries.sparql
 ├── diagrams/                 # Optional exported diagrams
