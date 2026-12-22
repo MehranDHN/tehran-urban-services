@@ -1,0 +1,43 @@
+@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix lgdo: <http://linkedgeodata.org/ontology/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<http://data.example.org/ontology/tehran-urban-services/alignments/lgd-osm>
+    a owl:Ontology ;
+    rdfs:label "Alignments between Tehran Urban Services ontology and LinkedGeoData / OSM patterns"@en ;
+    rdfs:comment "Sample alignments. LGD class IRIs are illustrative based on common patterns; verify against a live LGD endpoint or mapping tables before production use."@en ;
+    owl:imports <http://data.example.org/ontology/tehran-urban-services> .
+
+# =====================
+# Class alignments (preferred: SKOS closeMatch / relatedMatch rather than strict equivalentClass)
+# =====================
+
+tus:RoadSegment skos:closeMatch lgdo:Highway ;
+    rdfs:comment "Aligns with LGD classes derived from OSM highway=* tags. Specific subclasses (Primary, Residential, etc.) can be refined further."@en .
+
+tus:WasteBin skos:closeMatch lgdo:WasteBasket ;
+    skos:relatedMatch lgdo:Amenity ;
+    rdfs:comment "Typical mapping from amenity=waste_basket, amenity=waste_disposal, amenity=recycling."@en .
+
+tus:Barrier skos:closeMatch lgdo:Barrier ;
+    rdfs:comment "Aligns with barrier=* derived classes (fence, gate, bollard, etc.)."@en .
+
+tus:UrbanFeature rdfs:subClassOf geo:Feature ;
+    skos:relatedMatch lgdo:Feature ;
+    rdfs:comment "Shared spatial foundation. Prefer GeoSPARQL geo:Feature as the inheritance point."@en .
+
+# =====================
+# Property alignments (examples)
+# =====================
+
+tus:hasGeometry skos:relatedMatch geo:hasGeometry ;
+    rdfs:comment "Already a sub-property of geo:hasGeometry in the core ontology."@en .
+
+# Additional notes (as comments or annotations)
+# - Process classes (SnowRemovalProcess, LogisticalReadiness, Observation) have no direct LGD counterparts.
+# - Prefer geometry-based linking (geo:sfIntersects, geo:sfEquals) for instance matching between OSM/LGD resources and private municipal features.
+# - For production, generate SSSOM mappings or verify LGD class IRIs via the LGD SPARQL endpoint or mapping tables.
