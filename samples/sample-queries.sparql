@@ -1,5 +1,5 @@
 # Weather logistics examples
-PREFIX tus: <http://data.example.org/ontology/tehran-urban-services#>
+PREFIX tus: <http://data.example.org/ontology_tehran_urban_services#>
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 

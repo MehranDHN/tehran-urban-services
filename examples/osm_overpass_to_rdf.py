@@ -17,7 +17,7 @@ from rdflib import Graph, Namespace, Literal, URIRef
 from rdflib.namespace import RDF, RDFS, OWL
 
 # Namespaces
-TUS = Namespace("http://data.example.org/ontology/tehran-urban-services#")
+TUS = Namespace("http://data.example.org/ontology_tehran_urban_services#")
 GEO = Namespace("http://www.opengis.net/ont/geosparql#")
 OSM = Namespace("https://www.openstreetmap.org/")
 
@@ -55,7 +55,7 @@ def osm_to_rdf(osm_data, output_ttl="examples/district5-osm-sample.ttl"):
     g.bind("geo", GEO)
     g.bind("osm", OSM)
 
-    g.add((URIRef("http://data.example.org/ontology/tehran-urban-services"), RDF.type, OWL.Ontology))
+    g.add((URIRef("http://data.example.org/ontology_tehran_urban_services"), RDF.type, OWL.Ontology))
 
     count = 0
     for element in osm_data.get("elements", []):

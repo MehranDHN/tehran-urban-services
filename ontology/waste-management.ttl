@@ -1,13 +1,13 @@
-@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix tus: <http://data.example.org/ontology_tehran_urban_services#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix geo: <http://www.opengis.net/ont/geosparql#> .
 
-<http://data.example.org/ontology/tehran-urban-services/waste>
+<http://data.example.org/ontology_tehran_urban_services/waste>
     a owl:Ontology ;
     rdfs:label "Waste Management Module"@en ;
-    owl:imports <http://data.example.org/ontology/tehran-urban-services> .
+    owl:imports <http://data.example.org/ontology_tehran_urban_services> .
 
 tus:WasteBin a owl:Class ;
     rdfs:subClassOf tus:WasteRelatedFeature ;

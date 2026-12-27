@@ -1,14 +1,14 @@
-@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix tus: <http://data.example.org/ontology_tehran_urban_services#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix geo: <http://www.opengis.net/ont/geosparql#> .
 
-<http://data.example.org/ontology/tehran-urban-services/weather-logistics>
+<http://data.example.org/ontology_tehran_urban_services/weather-logistics>
     a owl:Ontology ;
     rdfs:label "Weather Logistics and Readiness Module"@en , "ماژول آمادگی لجستیکی شرایط جوی"@fa ;
     rdfs:comment "Sample extension for logistical readiness under rainy and snowy weather conditions, covering water accumulation and snow removal."@en ;
-    owl:imports <http://data.example.org/ontology/tehran-urban-services> .
+    owl:imports <http://data.example.org/ontology_tehran_urban_services> .
 
 # =====================
 # Weather Conditions

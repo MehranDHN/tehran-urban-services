@@ -1,0 +1,150 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix tlgd: <https://w3id.org/tehran-lgd/ontology#> .
+@prefix tus: <http://data.example.org/ontology_tehran_urban_services#> .
+
+<https://w3id.org/tehran-lgd/ontology>
+  a owl:Ontology ;
+  rdfs:label "Tehran LinkedGeoData Urban Ontology"@en ,
+             "هستی‌شناسی شهری تهران (مبتنی بر لینکدژئودیتا)"@fa ;
+  owl:versionInfo "0.1.0-scaffold" .
+
+# --- Administrative Hierarchy ---
+tlgd:AdminBoundary a owl:Class ;
+  rdfs:subClassOf geo:Feature ;
+  rdfs:label "Administrative Boundary"@en , "محدوده اداری"@fa .
+
+tlgd:MunicipalityDistrict a owl:Class ;
+  rdfs:subClassOf tlgd:AdminBoundary ;
+  rdfs:label "Municipality District"@en , "منطقه شهرداری"@fa .
+
+tlgd:Neighborhood a owl:Class ;
+  rdfs:subClassOf tlgd:AdminBoundary ;
+  rdfs:label "Neighborhood"@en , "محله"@fa .
+
+# --- OSM Revisions & Provenance ---
+tlgd:OsmPrimitiveRevision a owl:Class ;
+  rdfs:subClassOf prov:Entity , geo:Feature ;
+  rdfs:label "OSM Primitive Revision"@en , "نسخه عنصر OSM"@fa .
+
+tlgd:OsmNodeRevision a owl:Class ;
+  rdfs:subClassOf tlgd:OsmPrimitiveRevision ;
+  rdfs:label "OSM Node Revision"@en , "نسخه گره OSM"@fa .
+
+tlgd:OsmWayRevision a owl:Class ;
+  rdfs:subClassOf tlgd:OsmPrimitiveRevision ;
+  rdfs:label "OSM Way Revision"@en , "نسخه خط یا مسیر OSM"@fa .
+
+tlgd:OsmRelationRevision a owl:Class ;
+  rdfs:subClassOf tlgd:OsmPrimitiveRevision ;
+  rdfs:label "OSM Relation Revision"@en , "نسخه رابطه OSM"@fa .
+
+tlgd:DeletedRevision a owl:Class ;
+  rdfs:subClassOf tlgd:OsmPrimitiveRevision ;
+  rdfs:label "Deleted Revision"@en , "نسخه حذف‌شده"@fa .
+
+tlgd:Changeset a owl:Class ;
+  rdfs:subClassOf prov:Activity ;
+  rdfs:label "OSM Changeset"@en , "بسته تغییرات OSM"@fa .
+
+tlgd:Contributor a owl:Class ;
+  rdfs:subClassOf prov:Agent ;
+  rdfs:label "Contributor"@en , "مشارکت‌کننده"@fa .
+
+# --- Municipal Assets (Granular) ---
+tlgd:MunicipalAsset a owl:Class ;
+  rdfs:subClassOf geo:Feature ;
+  rdfs:label "Municipal Asset"@en , "دارایی شهری"@fa .
+
+tlgd:PavementSegment a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Pavement Segment"@en , "قطعه روسازی معبر"@fa .
+tlgd:Sidewalk a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Sidewalk"@en , "پیاده‌رو"@fa .
+tlgd:Crosswalk a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Crosswalk"@en , "گذرگاه عابر پیاده"@fa .
+tlgd:SpeedHump a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Speed Hump"@en , "سرعت‌گیر"@fa .
+tlgd:StreetLight a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Street Light"@en , "چراغ روشنایی معبر"@fa .
+tlgd:TrafficSignal a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Traffic Signal"@en , "چراغ راهنمایی"@fa .
+tlgd:BusStopShelter a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Bus Stop Shelter"@en , "ایستگاه اتوبوس"@fa .
+tlgd:MetroEntrance a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Metro Entrance"@en , "ورودی مترو"@fa .
+tlgd:StormDrain a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Storm Drain"@en , "دهانه یا کانال هدایت آب‌های سطحی"@fa .
+tlgd:ManholeCover a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Manhole Cover"@en , "دریچه منهول"@fa .
+tlgd:QanatSegment a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Qanat Segment"@en , "بخش قنات"@fa .
+tlgd:ParkParcel a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Park Parcel"@en , "بوستان یا فضای سبز"@fa .
+tlgd:StreetTree a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Street Tree"@en , "درخت معبر"@fa .
+tlgd:WasteContainer a owl:Class ; rdfs:subClassOf tlgd:MunicipalAsset ;
+  rdfs:label "Waste Container"@en , "مخزن پسماند"@fa .
+
+# --- Operations, Reports & Reconciliation ---
+tlgd:CitizenReport a owl:Class ; rdfs:subClassOf prov:Entity ;
+  rdfs:label "Citizen Report"@en , "گزارش شهروندی"@fa .
+tlgd:FieldInspection a owl:Class ; rdfs:subClassOf prov:Activity ;
+  rdfs:label "Field Inspection"@en , "بازدید میدانی"@fa .
+tlgd:MaintenanceTask a owl:Class ; rdfs:subClassOf prov:Activity ;
+  rdfs:label "Maintenance Task"@en , "دستور کار نگهداری"@fa .
+tlgd:ConditionAssessment a owl:Class ; rdfs:subClassOf prov:Entity ;
+  rdfs:label "Condition Assessment"@en , "ارزیابی وضعیت"@fa .
+tlgd:ReconciliationLink a owl:Class ; rdfs:subClassOf prov:Entity ;
+  rdfs:label "Reconciliation Link"@en , "پیوند تطبیق"@fa .
+tlgd:ConflictRecord a owl:Class ; rdfs:subClassOf prov:Entity ;
+  rdfs:label "Conflict Record"@en , "ثبت تعارض"@fa .
+
+# --- Key Properties ---
+tlgd:adminLevel a owl:DatatypeProperty ;
+  rdfs:domain tlgd:AdminBoundary ; rdfs:range xsd:integer ;
+  rdfs:label "OSM admin_level"@en , "سطح اداری OSM"@fa .
+
+tlgd:municipalityCode a owl:DatatypeProperty ;
+  rdfs:domain tlgd:AdminBoundary ; rdfs:range xsd:string ;
+  rdfs:label "Municipality Code"@en , "کد شهرداری"@fa .
+
+tlgd:osmId a owl:DatatypeProperty ;
+  rdfs:domain tlgd:OsmPrimitiveRevision ; rdfs:range xsd:long ;
+  rdfs:label "OSM ID"@en , "شناسه OSM"@fa .
+
+tlgd:version a owl:DatatypeProperty ;
+  rdfs:domain tlgd:OsmPrimitiveRevision ; rdfs:range xsd:integer ;
+  rdfs:label "Version"@en , "نسخه"@fa .
+
+tlgd:changesetId a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Changeset ; rdfs:range xsd:long ;
+  rdfs:label "Changeset ID"@en , "شناسه بسته تغییرات"@fa .
+
+tlgd:uid a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Contributor ; rdfs:range xsd:long ;
+  rdfs:label "User ID"@en , "شناسه کاربر"@fa .
+
+tlgd:inAdminBoundary a owl:ObjectProperty ;
+  rdfs:range tlgd:AdminBoundary ;
+  rdfs:label "in Administrative Boundary"@en , "در محدوده اداری"@fa .
+
+tlgd:correspondsToOsm a owl:ObjectProperty ;
+  rdfs:domain tlgd:MunicipalAsset ; rdfs:range tlgd:OsmPrimitiveRevision ;
+  rdfs:label "corresponds to OSM revision"@en , "متناظر با نسخه OSM"@fa .
+
+tlgd:reconciliationConfidence a owl:DatatypeProperty ;
+  rdfs:domain tlgd:ReconciliationLink ; rdfs:range xsd:decimal ;
+  rdfs:label "reconciliation confidence"@en , "میزان اطمینان تطبیق"@fa .
+
+tlgd:affectsAsset a owl:ObjectProperty ;
+  rdfs:domain tlgd:CitizenReport ; rdfs:range tlgd:MunicipalAsset ;
+  rdfs:label "affects asset"@en , "مؤثر بر دارایی"@fa .
+
+tlgd:slaDueAt a owl:DatatypeProperty ;
+  rdfs:domain tlgd:MaintenanceTask ; rdfs:range xsd:dateTime ;
+  rdfs:label "SLA due at"@en , "مهلت سطح خدمات (SLA)"@fa .

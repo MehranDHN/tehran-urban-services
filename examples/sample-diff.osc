@@ -1,0 +1,15 @@
+<osmChange version="0.6" generator="Osmosis">
+  <create>
+    <node id="104" version="1" timestamp="2026-12-26T22:01:00Z" uid="42" user="alice" changeset="9001" lat="40.7490" lon="-73.9852">
+      <tag k="highway" v="crossing"/>
+    </node>
+  </create>
+  <modify>
+    <node id="100" version="3" timestamp="2026-12-26T22:02:00Z" uid="42" user="alice" changeset="9001" lat="40.7484" lon="-73.9857">
+      <tag k="highway" v="crossing"/>
+    </node>
+  </modify>
+  <delete>
+    <way id="209" version="4" timestamp="2026-12-26T22:03:00Z" uid="42" user="alice" changeset="9001"/>
+  </delete>
+</osmChange>

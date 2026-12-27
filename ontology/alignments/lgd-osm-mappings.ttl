@@ -1,4 +1,4 @@
-@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix tus: <http://data.example.org/ontology_tehran_urban_services#> .
 @prefix lgdo: <http://linkedgeodata.org/ontology/> .
 @prefix geo: <http://www.opengis.net/ont/geosparql#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -6,11 +6,11 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 
-<http://data.example.org/ontology/tehran-urban-services/alignments/lgd-osm>
+<http://data.example.org/ontology_tehran_urban_services/alignments/lgd-osm>
     a owl:Ontology ;
     rdfs:label "Alignments between Tehran Urban Services ontology and LinkedGeoData / OSM patterns"@en ;
     rdfs:comment "Sample alignments. LGD class IRIs are illustrative based on common patterns; verify against a live LGD endpoint or mapping tables before production use."@en ;
-    owl:imports <http://data.example.org/ontology/tehran-urban-services> .
+    owl:imports <http://data.example.org/ontology_tehran_urban_services> .
 
 # =====================
 # Class alignments (preferred: SKOS closeMatch / relatedMatch rather than strict equivalentClass)

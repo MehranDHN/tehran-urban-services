@@ -1,0 +1,178 @@
+# OpenStreetMap Tag to Tehran LinkedGeoData Ontology (tlgd:) Mapping
+# Version: 0.1.0
+# Format: OSM key -> value -> target OWL class, labels, Persian synonyms, and geometry notes
+
+meta:
+  ontology_prefix: tlgd
+  ontology_iri: "https://w3id.org/tehran-lgd/ontology#"
+  default_language: en
+  secondary_language: fa
+
+mappings:
+  # --- Administrative Boundaries ---
+  boundary:
+    administrative:
+      class: tlgd:AdminBoundary
+      label_en: "Administrative Boundary"
+      label_fa: "محدوده اداری"
+      alt_labels_fa: ["مرز اداری", "تقسیمات شهری"]
+      geometry_types: ["polygon", "multipolygon"]
+      notes: "Use admin_level tag to distinguish MunicipalityDistrict vs. Neighborhood."
+
+  # --- Transport & Street Furniture ---
+  highway:
+    primary:
+      class: tlgd:PavementSegment
+      lgdo_alignment: lgdo:Primary
+      label_en: "Primary Road Pavement Segment"
+      label_fa: "قطعه روسازی معبر شریانی"
+      alt_labels_fa: ["خیابان اصلی", "آسفالت معبر"]
+      geometry_types: ["linestring"]
+    secondary:
+      class: tlgd:PavementSegment
+      lgdo_alignment: lgdo:Secondary
+      label_en: "Secondary Road Pavement Segment"
+      label_fa: "قطعه روسازی معبر فرعی"
+      geometry_types: ["linestring"]
+    residential:
+      class: tlgd:PavementSegment
+      lgdo_alignment: lgdo:Residential
+      label_en: "Residential Road Pavement Segment"
+      label_fa: "قطعه روسازی معبر محلی"
+      geometry_types: ["linestring"]
+    footway:
+      class: tlgd:Sidewalk
+      lgdo_alignment: lgdo:Footway
+      label_en: "Sidewalk"
+      label_fa: "پیاده‌رو"
+      alt_labels_fa: ["پیاده رو", "معبر عابر پیاده"]
+      geometry_types: ["linestring"]
+    crossing:
+      class: tlgd:Crosswalk
+      lgdo_alignment: lgdo:Crossing
+      label_en: "Crosswalk"
+      label_fa: "گذرگاه عابر پیاده"
+      alt_labels_fa: ["خط‌کشی عابر پیاده", "گذرگاه"]
+      geometry_types: ["point", "linestring"]
+    traffic_signals:
+      class: tlgd:TrafficSignal
+      lgdo_alignment: lgdo:TrafficSignals
+      label_en: "Traffic Signal"
+      label_fa: "چراغ راهنمایی"
+      alt_labels_fa: ["چراغ راهنمایی و رانندگی", "سیگنال ترافیکی"]
+      geometry_types: ["point"]
+    street_lamp:
+      class: tlgd:StreetLight
+      label_en: "Street Light"
+      label_fa: "چراغ روشنایی معبر"
+      alt_labels_fa: ["تیر برق روشنایی", "پایه چراغ"]
+      geometry_types: ["point"]
+    bus_stop:
+      class: tlgd:BusStopShelter
+      lgdo_alignment: lgdo:BusStop
+      label_en: "Bus Stop Shelter"
+      label_fa: "ایستگاه اتوبوس"
+      alt_labels_fa: ["سرپناه اتوبوس", "ایستگاه بی‌آرتی"]
+      geometry_types: ["point"]
+
+  traffic_calming:
+    hump:
+      class: tlgd:SpeedHump
+      label_en: "Speed Hump"
+      label_fa: "سرعت‌گیر"
+      alt_labels_fa: ["سرعتگیر", "کاهنده سرعت"]
+      geometry_types: ["point", "linestring"]
+    bump:
+      class: tlgd:SpeedHump
+      label_en: "Speed Bump"
+      label_fa: "سرعت‌گیر"
+      geometry_types: ["point", "linestring"]
+
+  # --- Public Transit ---
+  railway:
+    subway_entrance:
+      class: tlgd:MetroEntrance
+      label_en: "Metro Entrance"
+      label_fa: "ورودی مترو"
+      alt_labels_fa: ["پله مترو", "خروجی مترو"]
+      geometry_types: ["point"]
+
+  public_transport:
+    platform:
+      class: tlgd:BusStopShelter
+      label_en: "Transit Platform / Bus Stop"
+      label_fa: "سکوی ایستگاه"
+      geometry_types: ["point", "linestring", "polygon"]
+
+  # --- Drainage & Utilities ---
+  man_made:
+    manhole:
+      class: tlgd:ManholeCover
+      label_en: "Manhole Cover"
+      label_fa: "دریچه منهول"
+      alt_labels_fa: ["دریچه فاضلاب", "منهول"]
+      geometry_types: ["point"]
+    drain:
+      class: tlgd:StormDrain
+      label_en: "Storm Drain"
+      label_fa: "دهانه یا کانال هدایت آب‌های سطحی"
+      alt_labels_fa: ["نهر", "جوب", "کانیوو", "آبراهه سطحی"]
+      geometry_types: ["point", "linestring"]
+    qanat:
+      class: tlgd:QanatSegment
+      label_en: "Qanat Segment"
+      label_fa: "بخش قنات"
+      alt_labels_fa: ["کاریز", "چاه قنات"]
+      geometry_types: ["point", "linestring"]
+
+  waterway:
+    drain:
+      class: tlgd:StormDrain
+      label_en: "Storm Drain Channel"
+      label_fa: "کانال هدایت آب‌های سطحی"
+      alt_labels_fa: ["نهر", "جوب", "کانیوو"]
+      geometry_types: ["linestring"]
+    ditch:
+      class: tlgd:StormDrain
+      label_en: "Drainage Ditch"
+      label_fa: "آبراهه / جوی آب"
+      geometry_types: ["linestring"]
+
+  # --- Public Realm & Environment ---
+  leisure:
+    park:
+      class: tlgd:ParkParcel
+      lgdo_alignment: lgdo:Park
+      label_en: "Park Parcel"
+      label_fa: "بوستان یا فضای سبز"
+      alt_labels_fa: ["پارک", "فضای سبز"]
+      geometry_types: ["polygon", "multipolygon"]
+
+  natural:
+    tree:
+      class: tlgd:StreetTree
+      lgdo_alignment: lgdo:Tree
+      label_en: "Street Tree"
+      label_fa: "درخت معبر"
+      alt_labels_fa: ["درخت"]
+      geometry_types: ["point"]
+
+  amenity:
+    waste_basket:
+      class: tlgd:WasteContainer
+      label_en: "Waste Container"
+      label_fa: "مخزن پسماند"
+      alt_labels_fa: ["سطل زباله", "مخزن زباله"]
+      geometry_types: ["point"]
+    waste_disposal:
+      class: tlgd:WasteContainer
+      label_en: "Waste Disposal Container"
+      label_fa: "مخزن جمع‌آوری پسماند"
+      alt_labels_fa: ["مخزن پسماند", "کیوسک پسماند"]
+      geometry_types: ["point"]
+    recycling:
+      class: tlgd:WasteContainer
+      label_en: "Recycling Container"
+      label_fa: "مخزن بازیافت"
+      alt_labels_fa: ["غرفه بازیافت", "کانکس بازیافت"]
+      geometry_types: ["point"]

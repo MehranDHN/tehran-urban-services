@@ -1,0 +1,51 @@
+@prefix prov:     <http://www.w3.org/ns/prov#> .
+@prefix geo:      <http://www.opengis.net/ont/geosparql#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix lgdo:     <http://linkedgeodata.org/ontology/> .
+@prefix osm:      <https://example.org/osm/ns#> .
+@prefix osmres:   <https://example.org/osm/resource/> .
+@prefix osmgraph: <https://example.org/osm/graph/> .
+
+osmgraph:changeset_9001 {
+  osmres:changeset_9001
+    a prov:Activity , osm:Changeset ;
+    osm:changesetId 9001 ;
+    prov:wasAssociatedWith osmres:user_42 .
+
+  osmres:delta_9001_2026_12_26T22_03Z
+    a prov:Entity , osm:DiffDelta ;
+    prov:wasGeneratedBy osmres:changeset_9001 ;
+    osm:created osmres:node_104_v1 ;
+    osm:modified osmres:node_100_v3 ;
+    osm:deleted osmres:way_209_v4 .
+}
+
+osmgraph:history {
+  osmres:node_104_v1
+    a osm:Node , lgdo:Crossing , prov:Entity ;
+    osm:osmId 104 ; osm:version 1 ;
+    osm:timestamp "2026-12-26T22:01:00Z"^^xsd:dateTime ;
+    osm:uid 42 ;
+    prov:wasGeneratedBy osmres:changeset_9001 ;
+    prov:wasAttributedTo osmres:user_42 ;
+    geo:hasGeometry [ a geo:Geometry ; geo:asWKT "POINT(-73.9852 40.7490)"^^geo:wktLiteral ] .
+
+  osmres:node_100_v3
+    a osm:Node , lgdo:Crossing , prov:Entity ;
+    osm:osmId 100 ; osm:version 3 ;
+    osm:timestamp "2026-12-26T22:02:00Z"^^xsd:dateTime ;
+    osm:uid 42 ;
+    prov:wasGeneratedBy osmres:changeset_9001 ;
+    prov:wasAttributedTo osmres:user_42 ;
+    prov:wasRevisionOf osmres:node_100_v2 ;
+    geo:hasGeometry [ a geo:Geometry ; geo:asWKT "POINT(-73.9857 40.7484)"^^geo:wktLiteral ] .
+
+  osmres:way_209_v4
+    a osm:Way , osm:DeletedRevision , prov:Entity ;
+    osm:osmId 209 ; osm:version 4 ;
+    osm:timestamp "2026-12-26T22:03:00Z"^^xsd:dateTime ;
+    osm:uid 42 ;
+    prov:wasGeneratedBy osmres:changeset_9001 ;
+    prov:wasAttributedTo osmres:user_42 ;
+    prov:wasRevisionOf osmres:way_209_v3 .
+}

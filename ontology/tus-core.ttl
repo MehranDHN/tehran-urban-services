@@ -1,4 +1,4 @@
-@prefix tus: <http://data.example.org/ontology/tehran-urban-services#> .
+@prefix tus: <http://data.example.org/ontology_tehran_urban_services#> .
 @prefix geo: <http://www.opengis.net/ont/geosparql#> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix time: <http://www.w3.org/2006/time#> .
@@ -9,7 +9,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
-<http://data.example.org/ontology/tehran-urban-services>
+<http://data.example.org/ontology_tehran_urban_services>
     a owl:Ontology ;
     rdfs:label "Tehran Urban Services Core Ontology"@en ;
     rdfs:comment "Modular core ontology for Tehran Municipality Urban Services Deputy. Abstract concepts for GIS-centric urban maintenance, waste, roads, barriers, etc."@en ;

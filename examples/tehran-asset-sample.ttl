@@ -1,0 +1,26 @@
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix geo:   <http://www.opengis.net/ont/geosparql#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix tlgd:  <https://w3id.org/tehran-lgd/ontology#> .
+@prefix tres:  <https://w3id.org/tehran-lgd/resource/> .
+
+tres:district_20
+  a tlgd:MunicipalityDistrict ;
+  tlgd:adminLevel 8 ;
+  tlgd:municipalityCode "THR-D20" .
+
+tres:asset_drain_4410
+  a tlgd:StormDrain , prov:Entity ;
+  tlgd:inAdminBoundary tres:district_20 ;
+  tlgd:correspondsToOsm <https://example.org/osm/resource/node_104_v1> ;
+  geo:hasGeometry [ a geo:Geometry ; geo:asWKT "POINT(51.4412 35.5951)"^^geo:wktLiteral ] .
+
+tres:report_137_88219
+  a tlgd:CitizenReport , prov:Entity ;
+  tlgd:affectsAsset tres:asset_drain_4410 ;
+  prov:generatedAtTime "2026-12-26T08:40:00Z"^^xsd:dateTime .
+
+tres:workorder_wo_772
+  a tlgd:MaintenanceTask , prov:Activity ;
+  prov:used tres:report_137_88219 , tres:asset_drain_4410 ;
+  tlgd:slaDueAt "2026-12-27T08:40:00Z"^^xsd:dateTime .

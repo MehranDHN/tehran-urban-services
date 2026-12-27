@@ -1,0 +1,79 @@
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix geo:      <http://www.opengis.net/ont/geosparql#> .
+@prefix prov:     <http://www.w3.org/ns/prov#> .
+@prefix lgdo:     <http://linkedgeodata.org/ontology/> .
+@prefix osm:      <https://example.org/osm/ns#> .
+@prefix osmres:   <https://example.org/osm/resource/> .
+
+osmres:user_42
+  a prov:Person , prov:Agent ;
+  osm:uid 42 ;
+  prov:actedOnBehalfOf osmres:changeset_9001 .
+
+osmres:changeset_9001
+  a prov:Activity , osm:Changeset ;
+  osm:changesetId 9001 ;
+  prov:startedAtTime "2026-12-26T10:15:00Z"^^xsd:dateTime ;
+  prov:endedAtTime   "2026-12-26T10:22:30Z"^^xsd:dateTime ;
+  prov:wasAssociatedWith osmres:user_42 ;
+  rdfs:comment "Update crosswalk node, road segment, and transit route relation." .
+
+osmres:node_100_v3
+  a osm:Node , lgdo:Crossing , prov:Entity ;
+  osm:osmId 100 ;
+  osm:version 3 ;
+  osm:timestamp "2026-12-26T10:18:00Z"^^xsd:dateTime ;
+  osm:uid 42 ;
+  prov:wasGeneratedBy osmres:changeset_9001 ;
+  prov:wasAttributedTo osmres:user_42 ;
+  prov:wasRevisionOf osmres:node_100_v2 ;
+  geo:hasGeometry [
+    a geo:Geometry ;
+    geo:asWKT "POINT(-73.9857 40.7484)"^^geo:wktLiteral
+  ] .
+
+osmres:way_200_v5
+  a osm:Way , lgdo:Primary , prov:Entity ;
+  osm:osmId 200 ;
+  osm:version 5 ;
+  osm:timestamp "2026-12-26T10:19:12Z"^^xsd:dateTime ;
+  osm:uid 42 ;
+  rdfs:label "Example Avenue"@en ;
+  prov:wasGeneratedBy osmres:changeset_9001 ;
+  prov:wasAttributedTo osmres:user_42 ;
+  prov:wasRevisionOf osmres:way_200_v4 ;
+  osm:nodes (
+    osmres:node_100_v3
+    osmres:node_101_v2
+    osmres:node_102_v1
+  ) ;
+  geo:hasGeometry [
+    a geo:Geometry ;
+    geo:asWKT "LINESTRING(-73.9857 40.7484, -73.9850 40.7495, -73.9842 40.7508)"^^geo:wktLiteral
+  ] .
+
+osmres:relation_300_v2
+  a osm:Relation , lgdo:Route , prov:Entity ;
+  osm:osmId 300 ;
+  osm:version 2 ;
+  osm:timestamp "2026-12-26T10:21:05Z"^^xsd:dateTime ;
+  osm:uid 42 ;
+  rdfs:label "Route 12"@en ;
+  prov:wasGeneratedBy osmres:changeset_9001 ;
+  prov:wasAttributedTo osmres:user_42 ;
+  prov:wasRevisionOf osmres:relation_300_v1 ;
+  osm:member
+    [
+      a osm:RelationMember ;
+      osm:memberType "way" ;
+      osm:role "forward" ;
+      osm:ref osmres:way_200_v5
+    ] ,
+    [
+      a osm:RelationMember ;
+      osm:memberType "node" ;
+      osm:role "stop" ;
+      osm:ref osmres:node_100_v3
+    ] .
