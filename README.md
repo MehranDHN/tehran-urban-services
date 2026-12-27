@@ -346,6 +346,31 @@ In traditional GIS pipelines, tag-translation rules are buried inside procedural
 
 4. **Administrative Boundary Scoping:** Distinguishes `tlgd:MunicipalityDistrict` from `tlgd:Neighborhood` using `boundary=administrative` and `admin_level` tags.
 
+Because OSM is volunteer-edited, raw tags can drift, conflict, or reflect mapper conventions rather than municipal standards. In your pipeline, **`osm-tags-to-tlgd.yaml`** is owned by the **OSM Enrichment & Tag-Mapping Engine** (sitting between the OSM harvester/diff parser and the Reconciliation & Materialized View layers—and also referenced by the unstructured NLP/collector normalizer for Persian `alt_labels_fa` matching).
+
+*(Note on pathing: in the repo layout discussed earlier, this file lives at `mappings/osm-tags-to-tlgd.yaml`, though if you mirrored it under `examples/mapping/osm-tags-to-tlgd.yaml` the loader simply points to that config path.)*
+
+### 1. Module Responsible for Parsing It
+
+* **Primary owner:** **Tag-Mapping / Semantic Lifting Module** (e.g., `pipeline/enrichment/tag_mapper.py` invoked by `osc_to_trig.py` or your state-machine `ENRICH_OSM` state).
+* **Secondary consumer:** **Collector Normalization / NLP Layer** (reads `label_fa` and `alt_labels_fa` to help map Persian 137 reports or field notes to candidate `tlgd:` classes).
+* **Loading behavior:** Loaded once per pipeline run (or on config version bump), validated against a schema/ontology check, and pinned by a `ruleset_version` / hash so every emitted quad records *which* mapping revision produced it.
+
+### 2. What Happens Step-by-Step After Parsing
+
+1. **Build an in-memory lookup & precedence index:** Normalize `(key, value)` pairs into target `tlgd:` classes, optional `lgdo:` alignments, expected `geometry_types`, and bilingual labels (`@en`, `@fa`, `skos:altLabel`).
+2. **Tag normalization & volunteer-edit guardrails:** Canonicalize deprecated/variant keys, handle multi-tag precedence (e.g., `railway=subway_entrance` vs. generic `highway=*`), and isolate unmapped or noisy volunteer tags in an audit/quarantine bucket rather than dropping them silently.
+3. **Geometry & topology compatibility check:** Compare the primitive's resolved geometry (point, linestring, polygon, multipolygon) against `geometry_types` in the YAML; route mismatches (such as a `manhole` mapped as a polygon or a broken multipolygon relation) to QA/quarantine.
+4. **RDF / PROV-O quad emission:** Attach `rdf:type tlgd:<Class>`, `lgdo:` alignment triples, and bilingual labels to the immutable revision entity (`osmgraph:history`), stamped with `changeset`, `uid`, `timestamp`, and mapping/ruleset provenance.
+5. **Delta & current-graph sync:** Feed the typed quads into `osmgraph:changeset/<id>` and run the `DELETE`/`INSERT` update on `osmgraph:current` (preserving tombstones on `<delete>`).
+6. **Reconciliation & conflict routing (VGI trust boundary):** Because any valid OSM user can edit features, the **Reconciliation Module** compares the newly typed OSM entity against Dataset B (private municipal records) using spatial proximity, IDs, and Persian/English names:
+* High-confidence agreement → link via `tlgd:ReconciliationLink` / `owl:sameAs` (where policy allows).
+* Disagreement, vandalism, or tag drift → emit a `tlgd:ConflictRecord` to the steward review queue instead of overwriting municipal data.
+
+
+7. **Materialized views & reporting:** Only reconciled/approved read models feed the map tiles, SLA trackers, and executive dashboards, while raw OSM graphs stay isolated under ODbL.
+
+
 ## 5. How to Extend the Ontology
 
 The ontology is designed to be modular and extensible by municipal departments, researchers, or contributors without breaking core compatibility:
