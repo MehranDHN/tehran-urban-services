@@ -249,6 +249,8 @@ Because `tehran-urban-services` is built as an **OWL-compliant Knowledge Graph**
 
 The platform orchestrates multi-source harvesting, semantic enrichment, reconciliation, and visualization as a deterministic, fault-tolerant state machine:
 
+![Layerd](/img/slide11.jpg)
+
 ```mermaid
 flowchart TD
     %% 1. Data Sources
@@ -339,6 +341,8 @@ flowchart LR
 * **Dataset B (Private Domain Dataset):** Houses sensitive or authoritative municipal records—asset condition scores, contractor assignments, citizen reports (`137`), IIIF-linked inspection photos, and internal **ناحیه / محله** boundaries.
 * **Materialized Views (Integration Layer):** Scheduled or event-driven SPARQL/SQL jobs join Dataset A and Dataset B through `tlgd:ReconciliationLink` edges to emit denormalized, query-optimized **materialized views** (e.g., GeoJSON/MVT map layers, SLA breach tables, District 1–22 rollups) for fast dashboards and executive reporting—with zero risk of mutating either source graph.
 
+![IIIF](/img/slide9.jpg)
+
 ### Deep Dive: The Data Enrichment Module & `osm-tags-to-tlgd.yaml`
 
 In traditional GIS pipelines, tag-translation rules are buried inside procedural code. In this architecture, **`mappings/osm-tags-to-tlgd.yaml`** is the **declarative semantic engine** used by the **Data Enrichment & Integration Module** to perform four essential functions:
@@ -352,6 +356,8 @@ In traditional GIS pipelines, tag-translation rules are buried inside procedural
 4. **Administrative Boundary Scoping:** Distinguishes `tlgd:MunicipalityDistrict` from `tlgd:Neighborhood` using `boundary=administrative` and `admin_level` tags.
 
 Because OSM is volunteer-edited, raw tags can drift, conflict, or reflect mapper conventions rather than municipal standards. In your pipeline, **`osm-tags-to-tlgd.yaml`** is owned by the **OSM Enrichment & Tag-Mapping Engine** (sitting between the OSM harvester/diff parser and the Reconciliation & Materialized View layers—and also referenced by the unstructured NLP/collector normalizer for Persian `alt_labels_fa` matching).
+
+![Layerd](/img/slide6.jpg)
 
 *(Note on pathing: in the repo layout discussed earlier, this file lives at `mappings/osm-tags-to-tlgd.yaml`, though if you mirrored it under `examples/mapping/osm-tags-to-tlgd.yaml` the loader simply points to that config path.)*
 
