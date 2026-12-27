@@ -6,6 +6,8 @@
 
 Urban management and maintenance in megacities like Tehran suffer from **data fragmentation**: road inventories, drainage networks, street furniture, contractor logs, field evidence (photos, drawings, videos), and citizen reports (e.g., *137* intake) live in disconnected silos with incompatible schemas.
 
+![Tehran Urban Services Ontology](/img/slide1.jpg)
+
 This project proposes an **ontology-based, OWL-compliant Urban Services framework** that serves as a **semantic integration and monitoring layer**—not a replacement for existing municipal GIS/CAD systems. It combines:
 
 1. **A Formal Urban Ontology (`tlgd:`):** Bilingual (`@en` / `@fa`), OWL-compliant modeling of granular urban assets, fine-grained operational activities, **IIIF-backed document & evidence archives**, administrative boundaries (`admin_level` / Districts 1–22 / *Mahalleh*), and W3C PROV-O revision history.
@@ -25,6 +27,9 @@ OpenStreetMap (OSM) is one of the most successful **Volunteered Geographic Infor
 | **Continuous Incremental Diffs** | Minutely/hourly `.osc` replication feeds keep global mirrors live without full reloads. | Our state-machine pipeline applies incremental deltas to named graphs (`osmgraph:history`, `osmgraph:current`), enabling near-real-time monitoring. | 
 
 By pairing OSM's battle-tested **change-tracking workflow** with **LinkedGeoData (LGD)** semantic lifting, Tehran Municipality gains a living, auditable **Urban Knowledge Graph** where every asset state, document evidence, and maintenance decision is traceable.
+
+
+![Three layers Architecture](/img/slide4.jpg)
 
 ## 3. Ontology Architecture & Hierarchy
 
