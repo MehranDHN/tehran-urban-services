@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>هستان‌شناسی خدمات شهری تهران (tlgd:) و پایپ‌لاین ETL معنایی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing Style Tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-soft: #e6eff2;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --error-soft: #fbeae8;
+      --on-error: #ffffff;
+
+      /* Data series tokens */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts (Persian-first per RTL foundation) */
+      --font-headline: 'Noto Naskh Arabic', 'Vazirmatn', serif;
+      --font-body: 'Vazirmatn', system-ui, sans-serif;
+      --font-label: 'Geist Mono', 'Vazirmatn', monospace;
+
+      /* Shape & Style Effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: 0;
+      --label-tracking: 0;
+
+      /* 2. Shared Foundation Tokens */
+      --positive: #2b6e52;
+      --positive-soft: #e5f1eb;
+      --warning: #785008;
+      --warning-soft: #f5e6c4;
+      --focus: var(--secondary);
+
+      /* Type scale (Narrative, tuned for Persian Naskh/Vazirmatn) */
+      --display-size: clamp(2rem, 1.35rem + 2.5vw, 3.15rem);
+      --headline-size: clamp(1.45rem, 1.15rem + 1.15vw, 2.05rem);
+      --subhead-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.7;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: 0;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography & Editorial Components */
+    h1, h2, h3, h4 {
+      margin: 0;
+      color: var(--on-surface);
+      letter-spacing: var(--heading-tracking);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: var(--space-sm);
+    }
+
+    .subhead {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--secondary);
+      margin: 0;
+    }
+
+    .prose {
+      max-width: 68ch;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .prose + .prose {
+      margin-top: var(--space-md);
+    }
+
+    .muted {
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    code, .mono {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background-color: var(--surface-container);
+      color: var(--secondary);
+      padding: 0.12rem 0.38rem;
+      border-radius: var(--badge-radius);
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: var(--space-md);
+      background-color: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--on-surface);
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Briefing Dossier Section Bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-pill {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--badge-radius);
+      white-space: nowrap;
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background-color: var(--surface-container);
+      padding: 0.18rem 0.5rem;
+      border-radius: var(--badge-radius);
+    }
+
+    .dossier-meta {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+    }
+
+    /* Anchor Navigation Strip (In-page jump links, not tab-swapping) */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--card-border);
+      margin-top: var(--space-md);
+    }
+
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 2.75rem;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    /* Crisp White Figure Cards */
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.35rem + 1vw, 2.25rem);
+      font-weight: 700;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+
+    .aside-box {
+      background-color: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .kpi-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-top: var(--space-xs);
+    }
+
+    .kpi-note {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      line-height: 1.55;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+
+    table.briefing-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.92rem;
+    }
+
+    table.briefing-table thead th {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+      white-space: nowrap;
+    }
+
+    table.briefing-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+    }
+
+    table.briefing-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.briefing-table tbody tr:hover {
+      background-color: var(--background);
+    }
+
+    /* Interactive Buttons & Filter Chips */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn-primary {
+      min-height: 2.75rem;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-secondary {
+      min-height: 2.75rem;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .btn-secondary[aria-pressed="true"],
+    .btn-secondary.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:disabled,
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Status Badges & Chips */
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.18rem 0.55rem;
+      border-radius: var(--rounded);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background-color: var(--tertiary-soft);
+      color: var(--tertiary);
+    }
+    .tag-chip.slate {
+      background-color: var(--secondary-soft);
+      color: var(--secondary);
+    }
+    .tag-chip.positive {
+      background-color: var(--positive-soft);
+      color: var(--positive);
+    }
+    .tag-chip.error {
+      background-color: var(--error-soft);
+      color: var(--error);
+    }
+
+    /* Asymmetric Split Layouts (Ontology Explorer, Reasoning Lab, YAML Lab) */
+    .split-explorer {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin-top: var(--space-md);
+    }
+
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    .node-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .node-btn {
+      width: 100%;
+      min-height: 3.25rem;
+      text-align: right;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .node-btn:hover {
+      background-color: var(--surface-container);
+      border-color: var(--secondary);
+    }
+    .node-btn.is-selected {
+      background-color: var(--secondary-soft);
+      border-color: var(--secondary);
+      box-shadow: inset 3px 0 0 var(--secondary);
+    }
+    .node-btn-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+    .node-btn-code {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--secondary);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .detail-panel {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .meta-kv {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-xs) var(--space-md);
+      font-size: 0.9rem;
+      border-top: var(--card-border);
+      border-bottom: var(--card-border);
+      padding: var(--space-sm) 0;
+    }
+    .meta-kv dt {
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .meta-kv dd {
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Pipeline Schematic & State Machine */
+    .pipeline-stages {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .stage-step {
+      min-height: 5.5rem;
+      text-align: right;
+      padding: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .stage-step:hover {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .stage-step.is-active {
+      background-color: var(--surface-container-low);
+      border-color: var(--primary);
+      box-shadow: 0 -3px 0 var(--primary-container) inset;
+    }
+
+    .diagram-box {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .svg-schematic {
+      width: 100%;
+      height: auto;
+      min-height: 240px;
+      display: block;
+    }
+
+    .isolation-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .zone-box {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      background-color: var(--background);
+    }
+    .zone-box.public {
+      border-top: 3px solid var(--data-1);
+    }
+    .zone-box.private {
+      border-top: 3px solid var(--data-2);
+    }
+
+    /* Form Controls in YAML / 137 Lab */
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .text-input, .select-input {
+      min-height: 2.75rem;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      width: 100%;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .select-input {
+      padding-left: var(--space-xl);
+    }
+    .text-input:hover, .select-input:hover {
+      border-color: var(--on-surface-variant);
+    }
+
+    .step-trace-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .step-trace-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      align-items: start;
+    }
+
+    /* Repository Tree & Roadmap */
+    .repo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .roadmap-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .roadmap-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Container Queries & Responsive Rules */
+    @container (max-width: 520px) {
+      .isolation-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .split-explorer,
+      .repo-grid {
+        grid-template-columns: 1fr;
+      }
+      .pipeline-stages {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .pipeline-stages,
+      .isolation-grid,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .figure-card,
+      .detail-panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-section {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- OPENING DOSSIER & EXECUTIVE SUMMARY -->
+    <header id="sec-overview">
+      <div class="dossier-bar">
+        <span class="dossier-pill">پرونده معماری</span>
+        <span class="index-num">۰۰</span>
+        <span class="dossier-meta">هستان‌شناسی <bdi dir="ltr">tlgd:</bdi> · پایپ‌لاین <bdi dir="ltr">ETL</bdi> معنایی · شهرداری تهران · مجوز <bdi dir="ltr">GPL-3.0</bdi></span>
+      </div>
+
+      <h1 class="hero-title">یکپارچه‌سازی معنایی خدمات شهری تهران: از جزیره‌های پراکنده داده تا گراف دانشِ قابل استنتاج</h1>
+      <p class="subhead">چگونه پروژه <bdi dir="ltr">tehran-urban-services</bdi> با الهام از معماری تغییربسته در <bdi dir="ltr">OpenStreetMap</bdi> و استانداردهای <bdi dir="ltr">OWL / GeoSPARQL / PROV-O / IIIF</bdi>، داده‌های نگهداری شهری تهران را بدون ادغام غیرمجاز لایسنس‌ها پایش‌پذیر می‌کند.</p>
+
+      <nav class="toc-strip" aria-label="فهرست بخش‌های پرونده">
+        <a class="toc-link" href="#sec-ontology"><span class="index-num">۰۱</span> کاوشگر هستان‌شناسی <bdi dir="ltr">tlgd:</bdi></a>
+        <a class="toc-link" href="#sec-reasoning"><span class="index-num">۰۲</span> آزمایشگاه استنتاج <bdi dir="ltr">OWL</bdi> و <bdi dir="ltr">SHACL</bdi></a>
+        <a class="toc-link" href="#sec-pipeline"><span class="index-num">۰۳</span> ماشین حالت <bdi dir="ltr">ETL</bdi> و دو گراف ایزوله</a>
+        <a class="toc-link" href="#sec-yaml"><span class="index-num">۰۴</span> شبیه‌ساز نگاشت <bdi dir="ltr">YAML</bdi> و ۱۳۷</a>
+        <a class="toc-link" href="#sec-roadmap"><span class="index-num">۰۵</span> مخزن، توسعه و نقشه راه</a>
+      </nav>
+
+      <div class="kpi-grid">
+        <div class="figure-card">
+          <div class="value">۲۲ منطقه</div>
+          <div class="kpi-label">سلسله‌مراتب <bdi dir="ltr">admin_level</bdi> تهران</div>
+          <p class="kpi-note">نگاشت ساختاریافته شهر، مناطق ۱ تا ۲۲ (<bdi dir="ltr">THR-D01</bdi> تا <bdi dir="ltr">THR-D22</bdi>)، نواحی و محله‌ها برای تجمیع <bdi dir="ltr">SLA</bdi> و بودجه.</p>
+        </div>
+        <div class="figure-card">
+          <div class="value">۴ رکن</div>
+          <div class="kpi-label">فعالیت‌های عملیاتی <bdi dir="ltr">prov:Activity</bdi></div>
+          <p class="kpi-note">تفکیک دقیق عملیات عمرانی، عملیات نظارت، پژوهش عملیات، و عملیات آمار و گزارش در کنار <bdi dir="ltr">Changeset</bdi>.</p>
+        </div>
+        <div class="figure-card">
+          <div class="value">۲ گراف</div>
+          <div class="kpi-label">ایزوله‌سازی عمومی در برابر خصوصی</div>
+          <p class="kpi-note">نگهداری گراف عمومی <bdi dir="ltr">OSM (ODbL)</bdi> جدا از گراف خصوصی شهرداری و تلاقی کنترل‌شده فقط در نماهای مادی‌شده.</p>
+        </div>
+        <div class="figure-card">
+          <div class="value">۵ نوع</div>
+          <div class="kpi-label">اسناد و شواهد متصل به <bdi dir="ltr">IIIF</bdi></div>
+          <p class="kpi-note">ارجاع گزارش، عکس، نقشه و طرح، اسلاید، و صوت/تصویر از طریق مانیفست <bdi dir="ltr">IIIF 3.0</bdi> و <bdi dir="ltr">Web Annotation</bdi> بدون انباشت فایل باینری در <bdi dir="ltr">RDF</bdi>.</p>
+        </div>
+      </div>
+
+      <div style="margin-top: var(--space-lg); display: grid; gap: var(--space-lg);">
+        <div>
+          <p class="prose">مدیریت و نگهداری شهری در کلان‌شهری مانند تهران از <strong>تکه‌تکه‌شدن داده‌ها</strong> رنج می‌برد: فهرست معابر، شبکه‌های دفع آب‌های سطحی، مبلمان شهری، گزارش‌های پیمانکاران، شواهد میدانی (عکس، نقشه و ویدئو) و تماس‌های شهروندی سامانه ۱۳۷ در سیلوهای جداگانه و با شماهای ناسازگار نگهداری می‌شوند. این چارچوب جایگزین سامانه‌های <bdi dir="ltr">GIS/CAD</bdi> فعلی شهرداری نیست؛ بلکه یک <strong>لایه یکپارچه‌سازی و پایش معنایی</strong> است که روی آن‌ها می‌نشیند.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="briefing-table">
+            <thead>
+              <tr>
+                <th>اصل الهام‌گرفته از <bdi dir="ltr">OpenStreetMap / VGI</bdi></th>
+                <th>سازوکار در <bdi dir="ltr">OSM</bdi></th>
+                <th>بومی‌سازی در پلتفرم خدمات شهری تهران</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>مدل موجودیت ساده + برچسب منعطف</strong></td>
+                <td>هندسه‌های پایه (<bdi dir="ltr">node</bdi>، <bdi dir="ltr">way</bdi>، <bdi dir="ltr">relation</bdi>) همراه با برچسب‌های باز <bdi dir="ltr">key=value</bdi>.</td>
+                <td>حفظ انعطاف شمای داخلی سازگار با <bdi dir="ltr">OSM</bdi> و نگاشت خودکار برچسب‌های تخصصی به کلاس‌های رسمی <bdi dir="ltr">tlgd:</bdi> در <bdi dir="ltr">OWL</bdi>.</td>
+              </tr>
+              <tr>
+                <td><strong>تبارشناسی مبتنی بر بسته‌تغییر (<bdi dir="ltr">Changeset</bdi>)</strong></td>
+                <td>گروه‌بندی هر ویرایش با نسخه (<bdi dir="ltr">version</bdi>)، زمان و شناسه کاربر (<bdi dir="ltr">uid</bdi>).</td>
+                <td>هر بازرسی میدانی، گزارش ۱۳۷، دستور کار تعمیر یا تفاضل <bdi dir="ltr">OSM</bdi> یک نسخه تغییرناپذیر <bdi dir="ltr">prov:Entity</bdi> متصل به <bdi dir="ltr">prov:Activity</bdi> تولید می‌کند.</td>
+              </tr>
+              <tr>
+                <td><strong>تفاضل‌های افزایشی پیوسته (<bdi dir="ltr">.osc</bdi>)</strong></td>
+                <td>به‌روزرسانی‌های دقیقه‌ای و ساعتی بدون نیاز به بارگذاری مجدد کل پایگاه داده.</td>
+                <td>اعمال تفاضل‌های تدریجی روی گراف‌های نام‌دار <bdi dir="ltr">osmgraph:history</bdi> و <bdi dir="ltr">osmgraph:current</bdi> برای پایش نزدیک به زمان واقعی.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 01: ONTOLOGY EXPLORER -->
+    <section id="sec-ontology" class="reveal-section">
+      <div class="dossier-bar">
+        <span class="index-num">۰۱</span>
+        <span class="dossier-pill">هستان‌شناسی و معماری دانش</span>
+        <span class="dossier-meta">مبتنی بر <bdi dir="ltr">W3C PROV-O</bdi> · <bdi dir="ltr">OGC GeoSPARQL</bdi> · <bdi dir="ltr">LinkedGeoData</bdi> · <bdi dir="ltr">IIIF 3.0</bdi></span>
+      </div>
+
+      <h2 class="section-title">چرا لایه‌های مسطح نقشه کافی نیستند؟ تفکیک دقیق دارایی‌ها، فعالیت‌ها و شواهد در <bdi dir="ltr">tlgd:</bdi></h2>
+      <p class="prose">مجموعه‌کلاس‌های <bdi dir="ltr">tlgd:</bdi> روی چهار ستون استاندارد بنا شده است. برای نمونه، بر اساس قراردادهای <bdi dir="ltr">taginfo</bdi> در <bdi dir="ltr">OSM</bdi>، پل (<bdi dir="ltr">bridge=yes</bdi>) فقط یک صفت روی مسیر نیست، بلکه یک دارایی مهندسی مستقل (<bdi dir="ltr">tlgd:BridgeStructure</bdi>) با بازرسی عرشه و ظرفیت بارگذاری است؛ همان‌طور که تک‌درخت معبر (<bdi dir="ltr">tlgd:StreetTree</bdi>) چرخه هرس و ریسک مجزا از محدوده بوستان (<bdi dir="ltr">tlgd:ParkParcel</bdi>) دارد.</p>
+
+      <div class="btn-row" style="margin-top: var(--space-md);" role="group" aria-label="فیلتر شاخه‌های هستان‌شناسی">
+        <button type="button" class="btn-secondary is-active" data-onto-cat="all" aria-pressed="true" onclick="filterOntology('all')">همه شاخه‌ها (۲۰ کلاس)</button>
+        <button type="button" class="btn-secondary" data-onto-cat="asset" aria-pressed="false" onclick="filterOntology('asset')">دارایی‌های شهری (<bdi dir="ltr">MunicipalAsset</bdi>)</button>
+        <button type="button" class="btn-secondary" data-onto-cat="activity" aria-pressed="false" onclick="filterOntology('activity')">فعالیت‌ها (<bdi dir="ltr">prov:Activity</bdi>)</button>
+        <button type="button" class="btn-secondary" data-onto-cat="evidence" aria-pressed="false" onclick="filterOntology('evidence')">شواهد و <bdi dir="ltr">IIIF</bdi></button>
+        <button type="button" class="btn-secondary" data-onto-cat="admin" aria-pressed="false" onclick="filterOntology('admin')">مرزهای اداری و <bdi dir="ltr">OSM</bdi></button>
+      </div>
+
+      <div class="split-explorer">
+        <div>
+          <div id="onto-node-grid" class="node-grid" role="list" aria-label="کلاس‌های هستان‌شناسی tlgd"></div>
+        </div>
+
+        <aside id="onto-detail-panel" class="detail-panel" aria-live="polite">
+          <div style="display: flex; justify-content: space-between; align-items: start; gap: var(--space-sm); flex-wrap: wrap;">
+            <div>
+              <span id="onto-detail-cat" class="tag-chip slate">دارایی شهری</span>
+              <h3 id="onto-detail-title" style="font-family: var(--font-headline); font-size: 1.45rem; margin-top: var(--space-xs);">سازه‌های پل (<bdi dir="ltr">tlgd:BridgeStructure</bdi>)</h3>
+            </div>
+            <code id="onto-detail-uri">tlgd:BridgeStructure</code>
+          </div>
+          <p id="onto-detail-desc" class="prose" style="font-size: 0.95rem;"></p>
+          <dl class="meta-kv">
+            <dt>کلاس والد:</dt>
+            <dd id="onto-detail-parent"></dd>
+            <dt>سیگنال <bdi dir="ltr">OSM taginfo</bdi>:</dt>
+            <dd id="onto-detail-tags"></dd>
+            <dt>روابط <bdi dir="ltr">ObjectProperty</bdi>:</dt>
+            <dd id="onto-detail-props"></dd>
+          </dl>
+          <div>
+            <div class="dossier-meta" style="margin-bottom: var(--space-xs);">نمونه تعریف <bdi dir="ltr">Turtle / OWL</bdi>:</div>
+            <pre id="onto-detail-ttl" class="code-block"></pre>
+          </div>
+        </aside>
+      </div>
+
+      <div style="margin-top: var(--space-xl);">
+        <h3 style="font-family: var(--font-headline); font-size: var(--subhead-size); margin-bottom: var(--space-sm);">سلسله‌مراتب اداری و عملیاتی تهران (<bdi dir="ltr">admin_level</bdi>) و پیوند با <bdi dir="ltr">ObjectProperty</bdi></h3>
+        <div class="table-wrap">
+          <table class="briefing-table">
+            <thead>
+              <tr>
+                <th>سطح عملیاتی</th>
+                <th>معادل فارسی</th>
+                <th>کلاس در <bdi dir="ltr">tlgd:</bdi></th>
+                <th>برچسب متداول <bdi dir="ltr">OSM admin_level</bdi></th>
+                <th>نقش در حکمرانی شهری تهران</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>شهر / کلان‌شهر</td>
+                <td>شهر / کلانشهر تهران</td>
+                <td><code>tlgd:CityBoundary</code></td>
+                <td><code>admin_level=6</code> یا <code>8</code></td>
+                <td>محدوده کلان برداشت داده‌ها و داشبوردهای تجمیعی <bdi dir="ltr">KPI</bdi> کل شهر.</td>
+              </tr>
+              <tr>
+                <td>منطقه (۱ تا ۲۲)</td>
+                <td><strong>منطقه</strong></td>
+                <td><code>tlgd:MunicipalityDistrict</code></td>
+                <td><code>admin_level=9</code> (قابل تنظیم)</td>
+                <td>مرجع اصلی بودجه، پیمانکاران و توافق‌نامه سطح خدمت (<bdi dir="ltr">THR-D01</bdi> تا <bdi dir="ltr">THR-D22</bdi>).</td>
+              </tr>
+              <tr>
+                <td>ناحیه</td>
+                <td><strong>ناحیه</strong></td>
+                <td><code>tlgd:SubDistrict</code></td>
+                <td><code>admin_level=10</code> (یا لایه شهرداری)</td>
+                <td>واحد اعزام میدانی (رفت‌وروب، لایروبی انهار، تیم‌های بازرسی).</td>
+              </tr>
+              <tr>
+                <td>محله</td>
+                <td><strong>محله</strong></td>
+                <td><code>tlgd:Neighborhood</code></td>
+                <td><code>admin_level=10/11</code> یا <code>place=neighbourhood</code></td>
+                <td>خوشه‌بندی شکایات ۱۳۷ و گزارش‌های محله‌محور شهروندان.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="aside-box" style="margin-top: var(--space-md);">
+          <strong>قاعده حاکمیتی مرزها:</strong> برچسب‌گذاری داوطلبان <bdi dir="ltr">OSM</bdi> همیشه با مرزهای رسمی «ناحیه» و «محله» در شهرداری تهران منطبق نیست. پلتفرم، چندضلعی‌های <bdi dir="ltr">OSM</bdi> را در گراف عمومی و مرزهای رسمی شهرداری را در گراف خصوصی نگه می‌دارد و آن‌ها را به‌جای بازنویسی، با رابطه <code>tlgd:spatiallyCorrespondsTo</code> به یکدیگر پیوند می‌دهد.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: REASONING & SHACL LAB -->
+    <section id="sec-reasoning" class="reveal-section">
+      <div class="dossier-bar">
+        <span class="index-num">۰۲</span>
+        <span class="dossier-pill">استنتاج معنایی و تضمین کیفیت</span>
+        <span class="dossier-meta"><bdi dir="ltr">RDFS / OWL Reasoning</bdi> · <bdi dir="ltr">SHACL Shapes</bdi></span>
+      </div>
+
+      <h2 class="section-title">فراتر از جداول رابطه‌ای: چگونه گراف دانش حقایق ضمنی را استنتاج و خطاهای عملیاتی را شکار می‌کند</h2>
+      <p class="prose">چون <bdi dir="ltr">tehran-urban-services</bdi> به جای یک شمای مسطح رابطه‌ای بر پایه یک گراف دانش منطبق بر <bdi dir="ltr">OWL</bdi> ساخته شده است، موتور استنتاج می‌تواند بدون نیاز به کلیدهای خارجی تکراری یا تغییر کد برنامه‌ها، نوع موجودیت‌ها و سلسله‌مراتب فضایی را کشف کند و شکل‌های <bdi dir="ltr">SHACL</bdi> تخلفات داده را پیش از انتشار متوقف کنند.</p>
+
+      <div class="btn-row" style="margin-top: var(--space-md);" role="group" aria-label="انتخاب سناریوی استنتاج">
+        <button type="button" class="btn-secondary is-active" data-reason-id="transitive" aria-pressed="true" onclick="selectReasoning('transitive')">۱. تراگذری فضایی (<bdi dir="ltr">TransitiveProperty</bdi>)</button>
+        <button type="button" class="btn-secondary" data-reason-id="domain_range" aria-pressed="false" onclick="selectReasoning('domain_range')">۲. استنتاج نوع از <bdi dir="ltr">Domain / Range</bdi></button>
+        <button type="button" class="btn-secondary" data-reason-id="inverse_iiif" aria-pressed="false" onclick="selectReasoning('inverse_iiif')">۳. پیمایش معکوس و <bdi dir="ltr">IIIF</bdi></button>
+        <button type="button" class="btn-secondary" data-reason-id="shacl_qa" aria-pressed="false" onclick="selectReasoning('shacl_qa')">۴. کنترل کیفیت <bdi dir="ltr">SHACL</bdi></button>
+      </div>
+
+      <div class="figure-card card-wrapper" style="margin-top: var(--space-md);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm); border-bottom: var(--card-border); padding-bottom: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <h3 id="reason-title" style="font-family: var(--font-headline); font-size: 1.35rem;"></h3>
+            <p id="reason-subtitle" class="muted" style="margin: var(--space-xs) 0 0 0;"></p>
+          </div>
+          <span id="reason-badge" class="tag-chip positive">استنتاج خودکار فعال</span>
+        </div>
+
+        <div class="isolation-grid">
+          <div class="zone-box public">
+            <div class="dossier-meta" style="margin-bottom: var(--space-xs); font-weight: 700; color: var(--secondary);">داده‌های خام ورودی (پیش از استنتاج / بررسی)</div>
+            <pre id="reason-input" class="code-block"></pre>
+          </div>
+          <div class="zone-box private">
+            <div class="dossier-meta" style="margin-bottom: var(--space-xs); font-weight: 700; color: var(--tertiary);">خروجی استنتاجگر یا گزارش خطای <bdi dir="ltr">SHACL</bdi></div>
+            <pre id="reason-output" class="code-block"></pre>
+          </div>
+        </div>
+
+        <div class="aside-box" style="margin-top: var(--space-md);">
+          <strong>مکانیزم زیربنایی:</strong> <span id="reason-explain"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: STATE MACHINE ETL PIPELINE & DUAL GRAPH ISOLATION -->
+    <section id="sec-pipeline" class="reveal-section">
+      <div class="dossier-bar">
+        <span class="index-num">۰۳</span>
+        <span class="dossier-pill">پایپ‌لاین حالت-ماشین و ایزوله‌سازی</span>
+        <span class="dossier-meta">۴ وضعیت قطعی · مرز اعتماد <bdi dir="ltr">VGI</bdi> · جداسازی <bdi dir="ltr">ODbL</bdi></span>
+      </div>
+
+      <h2 class="section-title">چهار وضعیت قطعی برای عبور از داده ناهمگن تا نمای مادی‌شده — بدون آمیختن داده‌های عمومی و خصوصی</h2>
+      <p class="prose">پایپ‌لاین <bdi dir="ltr">ETL</bdi> این پلتفرم به صورت یک <strong>ماشین حالت ماژولار و خطاپذیر</strong> طراحی شده است. داده‌های عمومی <bdi dir="ltr">OpenStreetMap</bdi> تحت مجوز <bdi dir="ltr">ODbL</bdi> در گراف‌های <bdi dir="ltr">osmgraph:*</bdi> باقی می‌مانند و داده‌های حساس شهرداری (گزارش‌های ۱۳۷، وضعیت اموال، قراردادها و شواهد <bdi dir="ltr">IIIF</bdi>) در گراف‌های <bdi dir="ltr">graph:municipal/*</bdi> ایزوله می‌شوند. روی هر وضعیت کلیک کنید تا جریان انتقال، گراف‌های درگیر و مسیر مدیریت تعارض را ببینید.</p>
+
+      <div class="pipeline-stages" role="tablist" aria-label="وضعیت‌های ماشین حالت ETL">
+        <button type="button" class="stage-step is-active" role="tab" aria-selected="true" data-stage-idx="0" onclick="selectPipelineStage(0)">
+          <span class="index-num">وضعیت ۰۱</span>
+          <strong>برداشت و اعتبارسنجی</strong>
+          <code style="font-size: 0.72rem;">HARVEST &amp; VALIDATE</code>
+        </button>
+        <button type="button" class="stage-step" role="tab" aria-selected="false" data-stage-idx="1" onclick="selectPipelineStage(1)">
+          <span class="index-num">وضعیت ۰۲</span>
+          <strong>غنی‌سازی و ارتقای معنایی</strong>
+          <code style="font-size: 0.72rem;">ENRICH &amp; LIFT</code>
+        </button>
+        <button type="button" class="stage-step" role="tab" aria-selected="false" data-stage-idx="2" onclick="selectPipelineStage(2)">
+          <span class="index-num">وضعیت ۰۳</span>
+          <strong>تطبیق و یکپارچه‌سازی</strong>
+          <code style="font-size: 0.72rem;">RECONCILE &amp; INTEGRATE</code>
+        </button>
+        <button type="button" class="stage-step" role="tab" aria-selected="false" data-stage-idx="3" onclick="selectPipelineStage(3)">
+          <span class="index-num">وضعیت ۰۴</span>
+          <strong>مادی‌سازی و پایش</strong>
+          <code style="font-size: 0.72rem;">MATERIALIZE</code>
+        </button>
+      </div>
+
+      <div class="diagram-box card-wrapper" style="margin-top: var(--space-md);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+          <h3 id="stage-title" style="font-family: var(--font-headline); font-size: 1.35rem;"></h3>
+          <div class="btn-row">
+            <button type="button" id="btn-prev-stage" class="btn-secondary" onclick="stepPipeline(-1)">وضعیت قبلی</button>
+            <button type="button" id="btn-next-stage" class="btn-primary" onclick="stepPipeline(1)">وضعیت بعدی</button>
+          </div>
+        </div>
+
+        <!-- Inline SVG Schematic of the Dual-Graph Pipeline -->
+        <svg class="svg-schematic" viewBox="0 0 920 265" role="img" aria-label="شماتیک معماری دو گراف ایزوله و پایپ‌لاین چهارمرحله‌ای">
+          <defs>
+            <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface)" />
+            </marker>
+          </defs>
+          <!-- Layer Labels -->
+          <rect x="12" y="14" width="205" height="236" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1" />
+          <text x="114" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="var(--secondary)">۱. منابع و ورودی‌ها</text>
+
+          <rect id="svg-box-pub" x="28" y="48" width="173" height="44" rx="4" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="1.5" />
+          <text x="114" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">OSM &amp; تفاضل (.osc)</text>
+          <text x="114" y="84" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">عمومی / ODbL</text>
+
+          <rect id="svg-box-priv" x="28" y="102" width="173" height="44" rx="4" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.5" />
+          <text x="114" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">فیدهای ساختاریافته/SCADA</text>
+          <text x="114" y="138" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">ثبت اموال و دستورکار</text>
+
+          <rect id="svg-box-semi" x="28" y="156" width="173" height="36" rx="4" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.2" />
+          <text x="114" y="178" text-anchor="middle" font-size="10.5" fill="var(--on-surface)">GeoJSON / CSV پیمانکاران</text>
+
+          <rect id="svg-box-uns" x="28" y="200" width="173" height="38" rx="4" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.2" />
+          <text x="114" y="223" text-anchor="middle" font-size="10.5" fill="var(--on-surface)">گزارش‌های ۱۳۷ و رسانه IIIF</text>
+
+          <!-- State Machine Pipeline Column -->
+          <rect x="242" y="14" width="225" height="236" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1" />
+          <text x="354" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">۲. ماشین حالت ETL</text>
+
+          <rect id="svg-stage-0" x="258" y="48" width="193" height="38" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5" />
+          <text x="354" y="71" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">HARVEST &amp; VALIDATE</text>
+
+          <rect id="svg-stage-1" x="258" y="98" width="193" height="38" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5" />
+          <text x="354" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">ENRICH &amp; LIFT (YAML)</text>
+
+          <rect id="svg-stage-2" x="258" y="148" width="193" height="38" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5" />
+          <text x="354" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">RECONCILE &amp; INTEGRATE</text>
+
+          <rect id="svg-stage-3" x="258" y="198" width="193" height="38" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1.5" />
+          <text x="354" y="221" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">MATERIALIZE (KPIs)</text>
+
+          <!-- Isolated Named Graphs Column -->
+          <rect x="492" y="14" width="225" height="236" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1" />
+          <text x="604" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="var(--secondary)">۳. گراف‌های نام‌دار ایزوله</text>
+
+          <rect id="svg-graph-hist" x="508" y="48" width="193" height="40" rx="4" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="1.5" />
+          <text x="604" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--data-1)">osmgraph:history</text>
+          <text x="604" y="81" text-anchor="middle" font-size="9.5" fill="var(--on-surface-variant)">تاریخچه تغییرناپذیر PROV-O</text>
+
+          <rect id="svg-graph-curr" x="508" y="96" width="193" height="40" rx="4" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="1.5" />
+          <text x="604" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--data-1)">osmgraph:current</text>
+          <text x="604" y="129" text-anchor="middle" font-size="9.5" fill="var(--on-surface-variant)">نمای زنده عوارض OSM</text>
+
+          <rect id="svg-graph-priv" x="508" y="144" width="193" height="42" rx="4" fill="var(--surface-container-low)" stroke="var(--data-2)" stroke-width="1.5" />
+          <text x="604" y="163" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--tertiary)">graph:municipal/*</text>
+          <text x="604" y="178" text-anchor="middle" font-size="9.5" fill="var(--on-surface-variant)">اموال، فعالیت‌ها و شواهد IIIF</text>
+
+          <rect id="svg-graph-conf" x="508" y="196" width="193" height="40" rx="4" fill="var(--surface-container-low)" stroke="var(--data-4)" stroke-width="1.5" />
+          <text x="604" y="214" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--error)">graph:conflicts</text>
+          <text x="604" y="229" text-anchor="middle" font-size="9.5" fill="var(--on-surface-variant)">صف بررسی ناظر انسانی</text>
+
+          <!-- Serving & Visualization Column -->
+          <rect x="742" y="14" width="166" height="236" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5" />
+          <text x="825" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-surface)">۴. مشاهده و پایش</text>
+
+          <rect id="svg-viz-box" x="756" y="76" width="138" height="114" rx="4" fill="var(--surface-container)" stroke="var(--secondary)" stroke-width="1.5" />
+          <text x="825" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">نماهای مادی‌شده</text>
+          <text x="825" y="126" text-anchor="middle" font-size="10" fill="var(--on-surface)">PostGIS / GeoSPARQL</text>
+          <text x="825" y="144" text-anchor="middle" font-size="10" fill="var(--on-surface)">Vector Tiles / GeoJSON</text>
+          <text x="825" y="162" text-anchor="middle" font-size="10" fill="var(--on-surface)">پایش نقشه و نمایشگر IIIF</text>
+          <text x="825" y="180" text-anchor="middle" font-size="9.5" fill="var(--tertiary)">شاخص‌های SLA مناطق</text>
+
+          <!-- Connectors -->
+          <line x1="217" y1="68" x2="256" y2="68" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arrow-head)" />
+          <line x1="217" y1="140" x2="256" y2="74" stroke="var(--on-surface-variant)" stroke-width="1.2" marker-end="url(#arrow-head)" />
+          <line x1="354" y1="86" x2="354" y2="96" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arrow-head)" />
+          <line x1="354" y1="136" x2="354" y2="146" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arrow-head)" />
+          <line x1="354" y1="186" x2="354" y2="196" stroke="var(--on-surface)" stroke-width="1.5" marker-end="url(#arrow-head)" />
+          <line x1="451" y1="116" x2="506" y2="116" stroke="var(--data-1)" stroke-width="1.5" marker-end="url(#arrow-head)" />
+          <line x1="451" y1="126" x2="506" y2="164" stroke="var(--data-2)" stroke-width="1.5" marker-end="url(#arrow-head)" />
+          <line x1="451" y1="172" x2="506" y2="212" stroke="var(--data-4)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-head)" />
+          <line x1="451" y1="216" x2="754" y2="140" stroke="var(--data-3)" stroke-width="1.75" marker-end="url(#arrow-head)" />
+        </svg>
+
+        <div class="isolation-grid">
+          <div class="zone-box public">
+            <div style="font-weight: 700; color: var(--secondary); margin-bottom: var(--space-xs);">نقش این وضعیت در پایپ‌لاین</div>
+            <p id="stage-desc" class="prose" style="font-size: 0.94rem;"></p>
+          </div>
+          <div class="zone-box private">
+            <div style="font-weight: 700; color: var(--tertiary); margin-bottom: var(--space-xs);">ردپای نمونه واقعی در این مرحله</div>
+            <p id="stage-trace" class="prose" style="font-size: 0.92rem;"></p>
+            <div id="stage-graphs" style="margin-top: var(--space-sm); display: flex; flex-wrap: wrap; gap: var(--space-xs);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Dataset Governance Strip -->
+      <div class="isolation-grid" style="margin-top: var(--space-lg);">
+        <div class="figure-card" style="border-top: 3px solid var(--data-1);">
+          <span class="tag-chip slate">مجموعه داده A — منطقه عمومی (ODbL)</span>
+          <h3 style="font-family: var(--font-headline); font-size: 1.25rem; margin-top: var(--space-sm);">گراف همگام با <bdi dir="ltr">OpenStreetMap</bdi></h3>
+          <p class="prose" style="font-size: 0.93rem; margin-top: var(--space-xs);">به‌روزرسانی پیوسته با تفاضل‌های دقیقه‌ای <bdi dir="ltr">.osc</bdi> در گراف‌های <code>osmgraph:history</code>، <code>osmgraph:current</code> و <code>osmgraph:changeset/*</code>. از نظر حقوقی تحت مجوز <bdi dir="ltr">ODbL</bdi> پاک می‌ماند و بدون افشای داده‌های داخلی شهرداری قابل ممیزی یا بازسازی است.</p>
+        </div>
+        <div class="figure-card" style="border-top: 3px solid var(--data-2);">
+          <span class="tag-chip">مجموعه داده B — منطقه خصوصی شهرداری</span>
+          <h3 style="font-family: var(--font-headline); font-size: 1.25rem; margin-top: var(--space-sm);">گراف دارایی، ۱۳۷ و اسناد <bdi dir="ltr">IIIF</bdi></h3>
+          <p class="prose" style="font-size: 0.93rem; margin-top: var(--space-xs);">نگهداری داده‌های محرمانه و مرجع در <code>mungraph:assets</code>، <code>mungraph:activities</code> و <code>mungraph:evidence</code>: امتیاز سلامت سازه، تخصیص پیمانکار، شکایات ۱۳۷، عکس‌های مانیفست <bdi dir="ltr">IIIF</bdi> و مرزهای رسمی ناحیه و محله.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: YAML ENGINE & 137 NLP SIMULATOR -->
+    <section id="sec-yaml" class="reveal-section">
+      <div class="dossier-bar">
+        <span class="index-num">۰۴</span>
+        <span class="dossier-pill">موتور معنایی و پردازش فارسی</span>
+        <span class="dossier-meta"><bdi dir="ltr">mappings/osm-tags-to-tlgd.yaml</bdi> · <bdi dir="ltr">tag_mapper.py</bdi> · تطبیق مترادف‌های ۱۳۷</span>
+      </div>
+
+      <h2 class="section-title">چگونه یک فایل اعلانی <bdi dir="ltr">YAML</bdi> هم برچسب‌های <bdi dir="ltr">OSM</bdi> و هم شکایت‌های محاوره‌ای ۱۳۷ را ترجمه می‌کند</h2>
+      <p class="prose">در پایپ‌لاین‌های سنتی، قوانین ترجمه برچسب‌ها درون کد رویه‌ای پنهان می‌شوند. در این معماری، فایل <code>mappings/osm-tags-to-tlgd.yaml</code> موتور معنایی اعلانی است که دو مصرف‌کننده دارد: ماژول ارتقای <bdi dir="ltr">OSM</bdi> (<code>pipeline/enrichment/tag_mapper.py</code>) و لایه نرمال‌سازی <bdi dir="ltr">NLP</bdi> جمع‌آوری گزارش‌های ۱۳۷ (با استفاده از <code>alt_labels_fa</code> مانند «نهر»، «جوب»، «کانیوو» یا «پله مترو»). یک ورودی نمونه انتخاب کنید یا عبارت دلخواه خود را به همراه نوع هندسه آزمایش کنید.</p>
+
+      <div class="figure-card card-wrapper" style="margin-top: var(--space-md);">
+        <div class="btn-row" style="margin-bottom: var(--space-md);" role="group" aria-label="پیش‌تنظیم‌های آماده آزمایشگاه نگاشت">
+          <span class="dossier-meta" style="font-weight: 700;">نمونه‌های آماده:</span>
+          <button type="button" class="btn-secondary" onclick="loadYamlPreset('جوب آب سرکوچه گرفته و بوی بد میده', 'linestring')">شکایت ۱۳۷: «جوب / کانیوو»</button>
+          <button type="button" class="btn-secondary" onclick="loadYamlPreset('man_made=qanat', 'linestring')">برچسب: <bdi dir="ltr">man_made=qanat</bdi></button>
+          <button type="button" class="btn-secondary" onclick="loadYamlPreset('man_made=manhole', 'polygon')">خطای هندسه: <bdi dir="ltr">manhole</bdi> چندضلعی!</button>
+          <button type="button" class="btn-secondary" onclick="loadYamlPreset('پله مترو سمت جنوب خرابه', 'point')">گزارش: «پله مترو»</button>
+          <button type="button" class="btn-secondary" onclick="loadYamlPreset('bridge=yes', 'linestring')">برچسب: <bdi dir="ltr">bridge=yes</bdi></button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="yaml-query-input" class="field-label">متن گزارش شهروندی ۱۳۷ یا جفت برچسب <bdi dir="ltr">OSM (key=value)</bdi></label>
+            <input id="yaml-query-input" type="text" class="text-input" value="جوب آب سرکوچه گرفته و بوی بد میده" oninput="evaluateYamlPipeline()" />
+          </div>
+          <div class="field-group">
+            <label for="yaml-geom-select" class="field-label">هندسه دریافتی عارضه</label>
+            <select id="yaml-geom-select" class="select-input" onchange="evaluateYamlPipeline()">
+              <option value="linestring" selected>خط (<bdi dir="ltr">linestring</bdi>)</option>
+              <option value="point">نقطه (<bdi dir="ltr">point</bdi>)</option>
+              <option value="polygon">چندضلعی (<bdi dir="ltr">polygon</bdi>)</option>
+              <option value="multipolygon">چندضلعی مرکب (<bdi dir="ltr">multipolygon</bdi>)</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="btn-primary" onclick="evaluateYamlPipeline()">اجرای ۷ گام موتور</button>
+          </div>
+        </div>
+
+        <div id="yaml-result-area" class="split-explorer" style="margin-top: var(--space-lg);">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-sm); flex-wrap: wrap; gap: var(--space-xs);">
+              <strong>ردپای ۷ مرحله پردازش پس از پارس <bdi dir="ltr">YAML</bdi></strong>
+              <span id="yaml-qa-badge" class="tag-chip positive">تایید قرارداد هندسه</span>
+            </div>
+            <ol id="yaml-steps-list" class="step-trace-list"></ol>
+          </div>
+
+          <div class="detail-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-xs);">
+              <strong id="yaml-class-fa" style="font-family: var(--font-headline); font-size: 1.25rem;"></strong>
+              <code id="yaml-class-uri"></code>
+            </div>
+            <dl class="meta-kv">
+              <dt>هم‌ترازی <bdi dir="ltr">lgdo:</bdi>:</dt>
+              <dd id="yaml-lgdo-align"></dd>
+              <dt>برچسب رسمی <bdi dir="ltr">OSM</bdi>:</dt>
+              <dd id="yaml-osm-tag"></dd>
+              <dt>هندسه‌های مجاز:</dt>
+              <dd id="yaml-allowed-geoms"></dd>
+              <dt>مترادف‌های <bdi dir="ltr">alt_labels_fa</bdi>:</dt>
+              <dd id="yaml-synonyms"></dd>
+            </dl>
+            <div>
+              <div class="dossier-meta" style="margin-bottom: var(--space-xs);">خروجی کواد <bdi dir="ltr">TriG</bdi> (گراف تاریخچه + برچسب نسخه قوانین):</div>
+              <pre id="yaml-trig-output" class="code-block"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: REPOSITORY, EXTENSION GUIDE & ROADMAP -->
+    <section id="sec-roadmap" class="reveal-section">
+      <div class="dossier-bar">
+        <span class="index-num">۰۵</span>
+        <span class="dossier-pill">ساختار مخزن، توسعه و نقشه راه</span>
+        <span class="dossier-meta"><bdi dir="ltr">tehran-urban-services</bdi> · دستورالعمل گسترش هستان‌شناسی</span>
+      </div>
+
+      <h2 class="section-title">چیدمان فنی مخزن، نحوه افزودن دارایی جدید و گام‌های بعدی پایلوت شهری</h2>
+
+      <div class="repo-grid" style="margin-top: var(--space-md);">
+        <div class="figure-card">
+          <h3 style="font-family: var(--font-headline); font-size: 1.2rem; margin-bottom: var(--space-sm);">ساختار فایل‌های پروژه</h3>
+          <pre class="code-block">tehran-urban-services/
+├── README.md
+├── ontology/
+│   └── tlgd-core.ttl
+├── mappings/
+│   └── osm-tags-to-tlgd.yaml
+├── pipeline/
+│   └── apply_current_delta.sparql
+└── examples/
+    ├── osm-prov-mapping.ttl
+    ├── sample-diff.osc
+    ├── sample-deltas.trig
+    └── tehran-asset-sample.ttl</pre>
+
+          <h4 style="font-family: var(--font-headline); font-size: 1.1rem; margin: var(--space-lg) 0 var(--space-xs);">نمونه توسعه: افزودن چراغ روشنایی خورشیدی</h4>
+          <p class="muted" style="margin: 0 0 var(--space-sm) 0;">افزودن زیرکلاس جدید بدون شکستن سازگاری هسته در <code>ontology/tlgd-core.ttl</code> با برچسب دوزبانه <bdi dir="ltr">@en / @fa</bdi> و ثبت نگاشت در <bdi dir="ltr">YAML</bdi>:</p>
+          <pre class="code-block">tlgd:SolarStreetLight a owl:Class ;
+  rdfs:subClassOf tlgd:StreetLight ;
+  rdfs:label "Solar Street Light"@en ,
+             "چراغ روشنایی خورشیدی"@fa .</pre>
+        </div>
+
+        <div>
+          <h3 style="font-family: var(--font-headline); font-size: 1.2rem; margin-bottom: var(--space-sm);">نقشه راه و وضعیت پیاده‌سازی</h3>
+          <ul class="roadmap-list">
+            <li class="roadmap-item">
+              <span class="tag-chip positive">انجام‌شده</span>
+              <div>
+                <strong>داربست هسته دوزبانه <bdi dir="ltr">OWL</bdi></strong>
+                <div class="muted">پیاده‌سازی برچسب‌های <bdi dir="ltr">@en</bdi> و <bdi dir="ltr">@fa</bdi> در فایل <code>ontology/tlgd-core.ttl</code>.</div>
+              </div>
+            </li>
+            <li class="roadmap-item">
+              <span class="tag-chip positive">انجام‌شده</span>
+              <div>
+                <strong>نگاشت اعلانی <bdi dir="ltr">YAML</bdi> و مترادف‌های فارسی</strong>
+                <div class="muted">تعریف قواعد هندسه و <bdi dir="ltr">alt_labels_fa</bdi> در <code>mappings/osm-tags-to-tlgd.yaml</code>.</div>
+              </div>
+            </li>
+            <li class="roadmap-item">
+              <span class="tag-chip positive">انجام‌شده</span>
+              <div>
+                <strong>نمونه دلتاهای <bdi dir="ltr">PROV-O</bdi> و به‌روزرسانی <bdi dir="ltr">SPARQL</bdi></strong>
+                <div class="muted">ارائه خروجی‌های <code>sample-deltas.trig</code> و کوئری <code>apply_current_delta.sparql</code>.</div>
+              </div>
+            </li>
+            <li class="roadmap-item">
+              <span class="tag-chip">در دست اقدام</span>
+              <div>
+                <strong>مبدل جریانی پایتون (<bdi dir="ltr">.osc → TriG</bdi>)</strong>
+                <div class="muted">توسعه ماژول استریم <code>pipeline/osc_to_trig.py</code> برای تغذیه پیوسته تفاضل‌ها.</div>
+              </div>
+            </li>
+            <li class="roadmap-item">
+              <span class="tag-chip">در دست اقدام</span>
+              <div>
+                <strong>قالب مانیفست <bdi dir="ltr">IIIF 3.0</bdi> و اعتبارسنجی <bdi dir="ltr">SHACL / CI</bdi></strong>
+                <div class="muted">ارائه الگوی استاندارد شواهد میدانی و تست خودکار شکل‌های <bdi dir="ltr">pyshacl</bdi> در <bdi dir="ltr">GitHub Actions</bdi>.</div>
+              </div>
+            </li>
+            <li class="roadmap-item">
+              <span class="tag-chip slate">هدف پایلوت</span>
+              <div>
+                <strong>اجرای آزمایشی در ۱ تا ۲ منطقه تهران</strong>
+                <div class="muted">پایش عملی روشنایی معابر، دفع آب‌های سطحی و خط‌کشی گذرگاه عابر پیاده.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer style="border-top: var(--section-rule); padding-top: var(--space-md); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm);">
+      <span class="dossier-meta">منبع: مستندات مخزن <bdi dir="ltr">MehranDHN/tehran-urban-services</bdi> در گیت‌هاب (تحت مجوز <bdi dir="ltr">GPL-3.0</bdi>)</span>
+      <span class="dossier-meta">نگارش فارسی · معماری هستان‌شناسی <bdi dir="ltr">tlgd:</bdi> و <bdi dir="ltr">ETL</bdi> معنایی خدمات شهری تهران</span>
+    </footer>
+
+  </div>
+
+  <script>
+    const ONTOLOGY_CLASSES = [
+      {
+        id: `bridge`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:BridgeStructure`,
+        fa: `سازه پل`,
+        en: `Bridge Structure`,
+        parent: `tlgd:MunicipalAsset (geo:Feature)`,
+        tags: `bridge=yes · bridge:structure=* · layer=*`,
+        props: `tlgd:carriesCorridor · tlgd:inAdminBoundary · tlgd:evaluatedBy`,
+        desc: `در قرارداد OSM، صفت bridge=yes صرفاً یک ویژگی روی معبر است؛ اما در tlgd: پل به عنوان یک دارایی مهندسی مستقل مدل می‌شود تا بازرسی عرشه، ظرفیت بارگذاری، درزهای انبساط و مقاوم‌سازی لرزه‌ای به‌طور مجزا ردیابی شود.`,
+        ttl: `tlgd:BridgeStructure a owl:Class ;\n  rdfs:subClassOf tlgd:MunicipalAsset ;\n  rdfs:label "Bridge Structure"@en , "سازه پل"@fa .`
+      },
+      {
+        id: `roadway`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:RoadwaySegment`,
+        fa: `قطعه معبر / خیابان`,
+        en: `Roadway Segment`,
+        parent: `tlgd:PavementSegment`,
+        tags: `highway=motorway/trunk/primary/secondary/tertiary/residential`,
+        props: `tlgd:carriesCorridor · tlgd:inAdminBoundary`,
+        desc: `سلسله‌مراتب عملکردی معابر از بزرگراه‌های شریانی تا خیابان‌های محلی را به همراه نام و پیاده‌روهای حاشیه مدل می‌کند و از سازه پل یا گره تقاطع تفکیک می‌شود.`,
+        ttl: `tlgd:RoadwaySegment a owl:Class ;\n  rdfs:subClassOf tlgd:PavementSegment ;\n  rdfs:label "Roadway Segment"@en , "معبر / خیابان"@fa .`
+      },
+      {
+        id: `junction`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:JunctionNode`,
+        fa: `گره تقاطع`,
+        en: `Junction Node`,
+        parent: `tlgd:MunicipalAsset`,
+        tags: `highway=traffic_signals · highway=crossing · junction=roundabout · motorway_junction`,
+        props: `tlgd:inAdminBoundary · tlgd:affectsAsset`,
+        desc: `گره‌های توپولوژیکی و کنترلی ترافیک (میدان، دوربرگردان، چراغ راهنمایی، گذرگاه عابر و تقاطع غیرهم‌سطح) را تفکیک می‌کند تا تیم‌های نگهداری کنترلر چراغ یا تله‌متری را دقیقاً به همان نوع گره متصل کنند.`,
+        ttl: `tlgd:JunctionNode a owl:Class ;\n  rdfs:subClassOf tlgd:MunicipalAsset ;\n  rdfs:label "Junction Node"@en , "تقاطع / گره"@fa .`
+      },
+      {
+        id: `storm_drain`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:StormDrain`,
+        fa: `شبکه دفع آب سطحی / نهر`,
+        en: `Storm Drain`,
+        parent: `tlgd:MunicipalAsset`,
+        tags: `waterway=drain · ditch · alt_labels_fa: نهر، جوب، کانیوو`,
+        props: `tlgd:inAdminBoundary · tlgd:affectsAsset · tlgd:evaluatedBy`,
+        desc: `شبکه هدایت آب‌های سطحی و انهار شهری تهران. هم در داده‌های مکانی پیمانکاران و هم در تطبیق شکایات محاوره‌ای سامانه ۱۳۷ (نهر، جوب، کانیوو) نقش محوری دارد.`,
+        ttl: `tlgd:StormDrain a owl:Class ;\n  rdfs:subClassOf tlgd:MunicipalAsset ;\n  rdfs:label "Storm Drain"@en , "شبکه دفع آب سطحی"@fa .`
+      },
+      {
+        id: `qanat`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:QanatSegment`,
+        fa: `مسیر قنات`,
+        en: `Qanat Segment`,
+        parent: `tlgd:MunicipalAsset`,
+        tags: `man_made=qanat`,
+        props: `tlgd:inAdminBoundary · tlgd:hasEvidence`,
+        desc: `مدل‌سازی قنات‌های تاریخی و فعال تهران به عنوان دارایی زیرسطحی نیازمند پایش فرونشست، لایروبی و حفاظت در عملیات عمرانی.`,
+        ttl: `tlgd:QanatSegment a owl:Class ;\n  rdfs:subClassOf tlgd:MunicipalAsset ;\n  rdfs:label "Qanat Segment"@en , "مسیر قنات"@fa .`
+      },
+      {
+        id: `tree`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:StreetTree`,
+        fa: `درخت معبر`,
+        en: `Street Tree`,
+        parent: `tlgd:MunicipalAsset`,
+        tags: `natural=tree · genus=* · species=* · leaf_type=*`,
+        props: `tlgd:inAdminBoundary · tlgd:evaluatedBy`,
+        desc: `تک‌درخت به عنوان یک دارایی زنده با چرخه هرس، امتیاز سلامت و ارزیابی خطر سقوط مدل می‌شود؛ برخلاف بوستان که یک پهنه مکانی است.`,
+        ttl: `tlgd:StreetTree a owl:Class ;\n  rdfs:subClassOf tlgd:MunicipalAsset ;\n  rdfs:label "Street Tree"@en , "درخت معبر"@fa .`
+      },
+      {
+        id: `park`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:ParkParcel`,
+        fa: `بوستان / فضای سبز`,
+        en: `Park Parcel`,
+        parent: `tlgd:MunicipalAsset`,
+        tags: `leisure=park · landuse=meadow`,
+        props: `tlgd:inAdminBoundary · tlgd:hasEvidence`,
+        desc: `پهنه‌های مرزبندی‌شده فضای سبز شامل پهنه‌های آبیاری، نیمکت‌ها و قراردادهای کلان نگهداری بوستان.`,
+        ttl: `tlgd:ParkParcel a owl:Class ;\n  rdfs:subClassOf tlgd:MunicipalAsset ;\n  rdfs:label "Park Parcel"@en , "بوستان / فضای سبز"@fa .`
+      },
+      {
+        id: `building`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:Building`,
+        fa: `ساختمان و طبقات و مغازه`,
+        en: `Building / Storey / ShopUnit`,
+        parent: `tlgd:MunicipalAsset`,
+        tags: `building=* · building:levels=* · shop=* · addr:unit=*`,
+        props: `tlgd:hasStorey · tlgd:containsCommercialUnit`,
+        desc: `ساختار عمودی ساختمان را در سه لایه tlgd:Building ← tlgd:BuildingStorey ← tlgd:ShopUnit تفکیک می‌کند تا مجوزهای صنفی، بازرسی ایمنی طبقات و ممیزی نما ممکن شود.`,
+        ttl: `tlgd:hasStorey a owl:ObjectProperty ;\n  rdfs:domain tlgd:Building ;\n  rdfs:range tlgd:BuildingStorey .`
+      },
+      {
+        id: `public_facility`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:PublicServiceFacility`,
+        fa: `مرکز خدمات عمومی / سوخت / مسجد`,
+        en: `Public Service Facility`,
+        parent: `tlgd:MunicipalAsset`,
+        tags: `amenity=fuel · amenity=place_of_worship + religion=muslim · office=government`,
+        props: `tlgd:inAdminBoundary · tlgd:evaluatedBy`,
+        desc: `ابرکلاس مراکز خدمات عمومی و شهری از جمله جایگاه‌های سوخت (tlgd:GasStation برای بازرسی ایمنی و محیط‌زیست) و مساجد (tlgd:Mosque برای لجستیک تجمعات و دسترس‌پذیری).`,
+        ttl: `tlgd:GasStation rdfs:subClassOf tlgd:PublicServiceFacility .\ntlgd:Mosque rdfs:subClassOf tlgd:PublicServiceFacility .`
+      },
+      {
+        id: `streetlight`,
+        cat: `asset`,
+        catLabel: `دارایی شهری`,
+        uri: `tlgd:StreetLight`,
+        fa: `روشنایی معابر`,
+        en: `Street Light`,
+        parent: `tlgd:MunicipalAsset`,
+        tags: `highway=street_lamp · lamp_type=*`,
+        props: `tlgd:inAdminBoundary · tlgd:affectsAsset`,
+        desc: `یکی از سه محور پایلوت اجرایی پروژه در مناطق تهران. امکان افزودن زیرکلاس‌هایی مانند tlgd:SolarStreetLight را به سادگی فراهم می‌کند.`,
+        ttl: `tlgd:SolarStreetLight a owl:Class ;\n  rdfs:subClassOf tlgd:StreetLight ;\n  rdfs:label "چراغ روشنایی خورشیدی"@fa .`
+      },
+      {
+        id: `act_construction`,
+        cat: `activity`,
+        catLabel: `فعالیت عملیاتی`,
+        uri: `tlgd:ConstructionActivity`,
+        fa: `عملیات عمرانی`,
+        en: `Construction Activity`,
+        parent: `prov:Activity`,
+        tags: `تطبیق با دستور کار پیمانکار`,
+        props: `tlgd:executesTask · tlgd:hasEvidence`,
+        desc: `کارهای عمرانی فیزیکی شامل آسفالت‌ریزی، بازسازی پیاده‌رو، حفاری شبکه دفع آب سطحی، نصب روشنایی و اجرای دستور کارهای تعمیر.`,
+        ttl: `tlgd:ConstructionActivity a owl:Class ;\n  rdfs:subClassOf prov:Activity ;\n  rdfs:label "عملیات عمرانی"@fa .`
+      },
+      {
+        id: `act_observation`,
+        cat: `activity`,
+        catLabel: `فعالیت عملیاتی`,
+        uri: `tlgd:ObservationActivity`,
+        fa: `عملیات نظارت`,
+        en: `Observation Activity`,
+        parent: `prov:Activity`,
+        tags: `بازرسی میدانی و SLA`,
+        props: `tlgd:evaluatedBy · tlgd:hasEvidence`,
+        desc: `بازرسی‌های میدانی، پایش کارگاه، کنترل کیفیت پیمانکار، راستی‌آزمایی SLA و پایش‌های سنسور IoT یا دوربین‌های نظارتی.`,
+        ttl: `tlgd:ObservationActivity a owl:Class ;\n  rdfs:subClassOf prov:Activity ;\n  rdfs:label "عملیات نظارت"@fa .`
+      },
+      {
+        id: `act_research`,
+        cat: `activity`,
+        catLabel: `فعالیت عملیاتی`,
+        uri: `tlgd:ResearchActivity`,
+        fa: `پژوهش عملیات`,
+        en: `Research Activity`,
+        parent: `prov:Activity`,
+        tags: `تحلیل ریشه‌ای و شبیه‌سازی`,
+        props: `prov:used · prov:wasAssociatedWith`,
+        desc: `تحقیق در عملیات، تحلیل‌های فضایی، مدل‌سازی ریشه‌ای خرابی‌ها، شبیه‌سازی ترافیک یا آبگرفتگی و مطالعات بهینه‌سازی.`,
+        ttl: `tlgd:ResearchActivity a owl:Class ;\n  rdfs:subClassOf prov:Activity ;\n  rdfs:label "پژوهش عملیات"@fa .`
+      },
+      {
+        id: `act_reporting`,
+        cat: `activity`,
+        catLabel: `فعالیت عملیاتی`,
+        uri: `tlgd:ReportingActivity`,
+        fa: `عملیات آمار و گزارش`,
+        en: `Reporting Activity`,
+        parent: `prov:Activity`,
+        tags: `تجمیع شاخص منطقه و محله`,
+        props: `prov:generated · tlgd:hasEvidence`,
+        desc: `تجمیع آماری، محاسبه شاخص‌های عملکرد در سطح منطقه و محله، مادی‌سازی داشبوردهای مدیریتی و گزارش‌های دوره‌ای انطباق.`,
+        ttl: `tlgd:ReportingActivity a owl:Class ;\n  rdfs:subClassOf prov:Activity ;\n  rdfs:label "عملیات آمار و گزارش"@fa .`
+      },
+      {
+        id: `act_changeset`,
+        cat: `activity`,
+        catLabel: `فعالیت عملیاتی`,
+        uri: `tlgd:Changeset`,
+        fa: `بسته تغییرات OSM`,
+        en: `OSM Changeset`,
+        parent: `prov:Activity`,
+        tags: `changeset · uid · timestamp`,
+        props: `prov:wasAssociatedWith Contributor`,
+        desc: `رویداد اتمیک تغییر در OpenStreetMap که تمام گره‌ها و راه‌های ویرایش‌شده را به یک مشارکت‌کننده و زمان مشخص متصل می‌کند.`,
+        ttl: `tlgd:Changeset a owl:Class ;\n  rdfs:subClassOf prov:Activity ;\n  rdfs:label "بسته تغییرات OSM"@fa .`
+      },
+      {
+        id: `doc_evidence`,
+        cat: `evidence`,
+        catLabel: `شواهد و IIIF`,
+        uri: `tlgd:DocumentEvidence`,
+        fa: `مدارک و مستندات (۵ زیرکلاس)`,
+        en: `Document Evidence`,
+        parent: `prov:Entity`,
+        tags: `ReportDoc · Photograph · PlanDrawing · SlideDeck · AudioVideo`,
+        props: `tlgd:hasIIIFManifest · tlgd:hasEvidence`,
+        desc: `شواهد چندرسانه‌ای هرگز به صورت فایل حجیم داخل پایگاه سه‌تایی RDF ذخیره نمی‌شوند؛ بلکه هر سند دارای شناسه مانیفست IIIF 3.0 است و ناحیه دقیق عکس یا ثانیه ویدئو با W3C Web Annotation به دارایی متصل می‌شود.`,
+        ttl: `tlgd:hasEvidence a owl:ObjectProperty ;\n  rdfs:range tlgd:DocumentEvidence ;\n  rdfs:label "دارای مدرک مستند"@fa .`
+      },
+      {
+        id: `citizen_report`,
+        cat: `evidence`,
+        catLabel: `شواهد و IIIF`,
+        uri: `tlgd:CitizenReport`,
+        fa: `گزارش شهروندی (۱۳۷)`,
+        en: `Citizen Report`,
+        parent: `prov:Entity`,
+        tags: `سامانه ۱۳۷ و NLP مترادف‌ها`,
+        props: `tlgd:affectsAsset · tlgd:hasEvidence`,
+        desc: `شکایت یا درخواست ثبت‌شده توسط شهروندان در سامانه ۱۳۷ که پس از پردازش واژگان محاوره‌ای به دارایی فیزیکی متناظر متصل می‌شود.`,
+        ttl: `tlgd:affectsAsset a owl:ObjectProperty ;\n  rdfs:domain tlgd:CitizenReport ;\n  rdfs:range tlgd:MunicipalAsset .`
+      },
+      {
+        id: `reconcile_link`,
+        cat: `evidence`,
+        catLabel: `شواهد و IIIF`,
+        uri: `tlgd:ReconciliationLink / ConflictRecord`,
+        fa: `پیوند تطبیق و رکورد تعارض`,
+        en: `Reconciliation & Conflict`,
+        parent: `prov:Entity`,
+        tags: `confidence in [0.0, 1.0]`,
+        props: `tlgd:correspondsToOsm`,
+        desc: `مرز اعتماد بین گراف عمومی OSM و گراف خصوصی شهرداری: تطبیق‌های با اطمینان بالا پیوند ReconciliationLink می‌سازند و اختلاف‌ها به ConflictRecord در صف بازبینی می‌روند.`,
+        ttl: `tlgd:correspondsToOsm a owl:ObjectProperty ;\n  rdfs:domain tlgd:MunicipalAsset ;\n  rdfs:range tlgd:OsmPrimitiveRevision .`
+      },
+      {
+        id: `admin_boundary`,
+        cat: `admin`,
+        catLabel: `مرز اداری و OSM`,
+        uri: `tlgd:AdminBoundary`,
+        fa: `محدوده اداری (شهر، منطقه، ناحیه، محله)`,
+        en: `Administrative Boundary`,
+        parent: `geo:Feature`,
+        tags: `boundary=administrative · admin_level=6..11`,
+        props: `tlgd:inAdminBoundary · tlgd:spatiallyCorrespondsTo`,
+        desc: `شامل CityBoundary، MunicipalityDistrict (مناطق ۱ تا ۲۲)، SubDistrict (ناحیه) و Neighborhood (محله) برای تخصیص مسئولیت و پایش منطقه‌ای.`,
+        ttl: `tlgd:inAdminBoundary a owl:ObjectProperty ;\n  rdfs:domain tlgd:MunicipalAsset ;\n  rdfs:range tlgd:AdminBoundary .`
+      },
+      {
+        id: `osm_revision`,
+        cat: `admin`,
+        catLabel: `مرز اداری و OSM`,
+        uri: `tlgd:OsmPrimitiveRevision`,
+        fa: `نسخه موجودیت OSM`,
+        en: `OSM Primitive Revision`,
+        parent: `prov:Entity & geo:Feature`,
+        tags: `OsmNodeRevision · OsmWayRevision · OsmRelationRevision · DeletedRevision`,
+        props: `prov:wasGeneratedBy tlgd:Changeset`,
+        desc: `نسخه تغییرناپذیر گره، راه، رابطه یا رکورد حذف‌شده (Tombstone) از OpenStreetMap در گراف osmgraph:history.`,
+        ttl: `tlgd:OsmPrimitiveRevision rdfs:subClassOf prov:Entity , geo:Feature .`
+      }
+    ];
+
+    const REASONING_SCENARIOS = {
+      transitive: {
+        title: `۱. استنتاج تراگذری فضایی (owl:TransitiveProperty)`,
+        subtitle: `تخصیص خودکار منطقه ۲۰ به یک شبکه دفع آب سطحی بدون نیاز به کلید خارجی مستقیم`,
+        badge: `استنتاج سلسله‌مراتبی فعال`,
+        badgeClass: `positive`,
+        input: `# داده‌های خام ثبت‌شده توسط جمع‌آور محلی:\ntres:drain-402  a  tlgd:StormDrain ;\n                tlgd:isPartOf  tres:mahalleh-dolatabad .\n\ntres:mahalleh-dolatabad  tlgd:isPartOf  tres:nahieh-03 .\ntres:nahieh-03           tlgd:isPartOf  tres:district-20 .`,
+        output: `# سه‌تایی‌های استنتاج‌شده توسط موتور OWL:\ntres:drain-402  a              tlgd:MunicipalAsset ;\n                tlgd:isPartOf  tres:nahieh-03 ;\n                tlgd:isPartOf  tres:district-20 .\n\n# اکنون کوئری‌های KPI منطقه ۲۰ به طور خودکار\n# tres:drain-402 را در محاسبات لحاظ می‌کنند.`,
+        explain: `چون ویژگی tlgd:isPartOf (یا geo:sfWithin) به صورت owl:TransitiveProperty تعریف شده است، عضویت یک دریچه یا نهر در «محله» به عضویت در «ناحیه» و در نهایت «منطقه ۲۰» تعمیم می‌یابد، بدون آنکه داده‌های ورودی به کلیدهای تکراری آلوده شوند.`
+      },
+      domain_range: {
+        title: `۲. استنتاج نوع از روی rdfs:domain و rdfs:range`,
+        subtitle: `جبران برچسب‌های ناقص در فایل‌های CSV پیمانکاران از طریق انضباط معنایی`,
+        badge: `کشف خودکار نوع کلاس`,
+        badgeClass: `positive`,
+        input: `# رکورد CSV پیمانکار فاقد rdf:type صریح است:\ntres:item-99  tlgd:hasStorey  tres:floor-3 .\n\n# تعریف هسته هستان‌شناسی:\ntlgd:hasStorey  rdfs:domain  tlgd:Building ;\n                rdfs:range   tlgd:BuildingStorey .`,
+        output: `# استنتاج نوع موجودیت‌ها پس از ورود به گراف:\ntres:item-99   a  tlgd:Building ,\n                  tlgd:MunicipalAsset ,\n                  geo:Feature .\n\ntres:floor-3   a  tlgd:BuildingStorey .`,
+        explain: `حتی اگر جمع‌آورنده داده یا فایل پیمانکاری نوع کلاس را ثبت نکرده باشد، اعلام صریح domain و range روی ویژگی‌های شیئی باعث می‌شود استنتاجگر بلافاصله tres:item-99 را به عنوان ساختمان و tres:floor-3 را به عنوان طبقه بشناسد.`
+      },
+      inverse_iiif: {
+        title: `۳. پیمایش معکوس (owl:inverseOf) و شواهد IIIF 3.0`,
+        subtitle: `اتصال دوطرفه عکس میدانی دارای حاشیه‌نویسی به دارایی و فعالیت نظارت`,
+        badge: `پیمایش دوطرفه IIIF`,
+        badgeClass: `slate`,
+        input: `# فعالیت نظارت و عکس مانیفست IIIF:\ntres:obs-881  a  tlgd:ObservationActivity ;\n              tlgd:hasEvidence  tres:photo-curb-14 .\n\ntres:photo-curb-14  a  tlgd:Photograph ;\n  tlgd:hasIIIFManifest  "example.com/iiif/obs-881/manifest.json" .`,
+        output: `# رابطه معکوس تولیدشده توسط استنتاجگر:\ntres:photo-curb-14  tlgd:isEvidenceFor  tres:obs-881 .\n\ntres:obs-881  a  prov:Activity .\n# حاشیه‌نویسی W3C ناحیه ترک جدول خیابان را به\n# دارایی tlgd:RoadwaySegment متصل می‌کند.`,
+        explain: `با تعریف owl:inverseOf میان tlgd:hasEvidence و tlgd:isEvidenceFor، کاربر می‌تواند هم از یک خیابان به تمام عکس‌ها و نقشه‌های IIIF آن برسد و هم از یک تصویر بایگانی‌شده، تمام پرونده‌های نظارت و تعمیرات مرتبط را بازیابی کند.`
+      },
+      shacl_qa: {
+        title: `۴. دروازه کنترل کیفیت با شکل‌های SHACL`,
+        subtitle: `توقف رکوردهای ناقص عملیاتی پیش از ورود به نماهای مادی‌شده مدیریتی`,
+        badge: `هشدار نقض قاعده SHACL`,
+        badgeClass: `error`,
+        input: `# دستور کار بدون مهلت SLA و لینک تطبیق نامعتبر:\ntres:task-71  a  tlgd:MaintenanceTask .\n# خطا: فقدان tlgd:slaDueAt\n\ntres:link-09  a  tlgd:ReconciliationLink ;\n              tlgd:confidence  1.45 .`,
+        output: `[ a sh:ValidationResult ;\n  sh:focusNode tres:task-71 ;\n  sh:resultSeverity sh:Violation ;\n  sh:resultMessage "Missing required tlgd:slaDueAt" ]\n\n[ a sh:ValidationResult ;\n  sh:focusNode tres:link-09 ;\n  sh:resultMessage "Confidence 1.45 outside [0.0, 1.0]" ]`,
+        explain: `فراتر از استنتاج OWL، شکل‌های SHACL (مثلاً از طریق pyshacl) قواعد عملیاتی سخت‌گیرانه را بررسی می‌کنند: هر دستور کار باید زمان سررسید SLA داشته باشد، هر نسخه OSM باید version داشته باشد و ضریب اطمینان تطبیق باید بین ۰.۰ و ۱.۰ باشد.`
+      }
+    };
+
+    const PIPELINE_STAGES = [
+      {
+        title: `وضعیت ۱: برداشت و اعتبارسنجی محدوده‌ای (HARVEST & VALIDATE)`,
+        desc: `چهار رابط ورودی به صورت موازی داده‌ها را دریافت می‌کنند: تفاضل‌های دقیقه‌ای .osc عمومی، فیدهای ساختاریافته (ثبت اموال، دستورکار، SCADA)، داده‌های نیمه‌ساختاریافته (GeoJSON، Shapefile، CSV پیمانکاران) و ورودی‌های غیرساختاریافته (گزارش‌های ۱۳۷ و شواهد IIIF). همه ورودی‌ها بر اساس محدوده جغرافیایی و admin_level تهران فیلتر و اعتبارسنجی می‌شوند.`,
+        trace: `فایل sample-diff.osc برای تغییرات دقیقه جاری منطقه ۶ تهران و دسته جدیدی از پیام‌های متنی سامانه ۱۳۷ به همراه متادیتای زمان برداشت دریافت و در بافر ورودی ثبت می‌شوند.`,
+        graphs: [`ورودی .osc عمومی`, `فید ساختاریافته شهرداری`, `محدوده admin_level=9`],
+        activeSvg: `svg-stage-0`,
+        highlightGraphs: [`svg-box-pub`, `svg-box-priv`, `svg-box-semi`, `svg-box-uns`]
+      },
+      {
+        title: `وضعیت ۲: غنی‌سازی و ارتقای معنایی (ENRICH & LIFT)`,
+        desc: `موتور tag_mapper.py با خواندن mappings/osm-tags-to-tlgd.yaml برچسب‌های خام OSM را به کلاس‌های tlgd: و هم‌ترازی lgdo: تبدیل می‌کند، نوع هندسه مجاز را چک می‌کند و هم‌زمان جمع‌آورنده متن ۱۳۷ از alt_labels_fa برای برچسب‌گذاری شکایات بهره می‌برد. خروجی به گراف‌های ایزوله هدایت می‌شود.`,
+        trace: `ویرایش OSM به صورت نسخه تغییرناپذیر در osmgraph:history و وضعیت زنده آن در osmgraph:current ذخیره می‌شود؛ گزارش ۱۳۷ و لینک مانیفست IIIF نیز منحصراً وارد graph:municipal/* می‌گردند.`,
+        graphs: [`osmgraph:history`, `osmgraph:current`, `graph:municipal/*`, `ruleset_version`],
+        activeSvg: `svg-stage-1`,
+        highlightGraphs: [`svg-graph-hist`, `svg-graph-curr`, `svg-graph-priv`]
+      },
+      {
+        title: `وضعیت ۳: تطبیق و مرز اعتماد VGI (RECONCILE & INTEGRATE)`,
+        desc: `از آنجا که هر داوطلبی می‌تواند در OSM ویرایش ثبت کند، ماژول تطبیق داده‌های تایپ‌شده osmgraph:current را بر اساس نزدیکی مکانی، شناسه‌ها و نام‌های فارسی/انگلیسی با رکوردهای خصوصی شهرداری می‌سنجد. در صورت اختلاف یا خرابکاری احتمالی، هرگز داده شهرداری بازنویسی نمی‌شود.`,
+        trace: `تطبیق‌های با اطمینان بالا پیوند tlgd:ReconciliationLink می‌سازند؛ اما یک جابه‌جایی مشکوک یا تغییر برچسب در تقاطع، یک tlgd:ConflictRecord تولید کرده و به صف بررسی ناظر انسانی (graph:conflicts) فرستاده می‌شود.`,
+        graphs: [`tlgd:ReconciliationLink`, `graph:conflicts`, `تایید ناظر انسانی`],
+        activeSvg: `svg-stage-2`,
+        highlightGraphs: [`svg-graph-curr`, `svg-graph-priv`, `svg-graph-conf`]
+      },
+      {
+        title: `وضعیت ۴: مادی‌سازی و پایش شهری (MATERIALIZE)`,
+        desc: `تنها داده‌های تطبیق‌یافته یا تاییدشده توسط ناظر انسانی وارد نماهای مادی‌شده (Materialized Views) می‌شوند. این لایه داده‌های دو گراف ایزوله را به صورت خواندنی و بهینه در قالب GeoJSON، Vector Tiles و جداول KPI مناطق ۱ تا ۲۲ برای داشبوردها و نمایشگر IIIF آماده می‌کند.`,
+        trace: `تولید لایه نقشه نقاط حادثه‌خیز دفع آب‌های سطحی در منطقه ۶ با پیوست عکس مانیفست IIIF و هشدار تاخیر SLA، بدون آنکه گراف خام ODbL به داده‌های خصوصی آلوده شود.`,
+        graphs: [`PostGIS / GeoSPARQL`, `Vector Tiles / GeoJSON`, `داشبورد مناطق ۱–۲۲`],
+        activeSvg: `svg-stage-3`,
+        highlightGraphs: [`svg-viz-box`]
+      }
+    ];
+
+    const YAML_RULES = [
+      {
+        id: `storm_drain`,
+        classUri: `tlgd:StormDrain`,
+        classFa: `شبکه دفع آب سطحی / نهر`,
+        lgdo: `lgdo:Drain / Waterway`,
+        osmTag: `waterway=drain`,
+        allowedGeoms: [`linestring`],
+        synonyms: [`نهر`, `جوب`, `کانیوو`, `آب سطحی`, `لوله آبگرفتگی`],
+        triggers: [`waterway=drain`, `نهر`, `جوب`, `کانیوو`, `آبگرفتگی`, `دفع آب`]
+      },
+      {
+        id: `qanat`,
+        classUri: `tlgd:QanatSegment`,
+        classFa: `مسیر قنات`,
+        lgdo: `lgdo:ManMade (qanat alignment)`,
+        osmTag: `man_made=qanat`,
+        allowedGeoms: [`linestring`, `point`],
+        synonyms: [`قنات`, `چاه قنات`, `مظهر قنات`],
+        triggers: [`man_made=qanat`, `قنات`]
+      },
+      {
+        id: `manhole`,
+        classUri: `tlgd:ManholeCover`,
+        classFa: `دریچه منهول / آدم‌رو`,
+        lgdo: `lgdo:Manhole`,
+        osmTag: `man_made=manhole`,
+        allowedGeoms: [`point`],
+        synonyms: [`دریچه`, `منهول`, `آدم‌رو`, `دریچه فاضلاب`],
+        triggers: [`man_made=manhole`, `منهول`, `دریچه`, `آدم‌رو`]
+      },
+      {
+        id: `subway_entrance`,
+        classUri: `tlgd:SubwayEntrance`,
+        classFa: `ورودی مترو`,
+        lgdo: `lgdo:SubwayEntrance`,
+        osmTag: `railway=subway_entrance`,
+        allowedGeoms: [`point`],
+        synonyms: [`پله مترو`, `ورودی مترو`, `ایستگاه مترو`],
+        triggers: [`railway=subway_entrance`, `پله مترو`, `ورودی مترو`, `مترو`]
+      },
+      {
+        id: `crosswalk`,
+        classUri: `tlgd:Crosswalk`,
+        classFa: `گذرگاه عابر پیاده`,
+        lgdo: `lgdo:Crossing`,
+        osmTag: `highway=crossing`,
+        allowedGeoms: [`point`, `linestring`],
+        synonyms: [`خط عابر`, `خط‌کشی عابر`, `گذرگاه پیاده`],
+        triggers: [`highway=crossing`, `خط عابر`, `گذرگاه`, `عابر پیاده`]
+      },
+      {
+        id: `bridge`,
+        classUri: `tlgd:BridgeStructure`,
+        classFa: `سازه پل`,
+        lgdo: `lgdo:Bridge`,
+        osmTag: `bridge=yes`,
+        allowedGeoms: [`linestring`, `polygon`],
+        synonyms: [`پل`, `عرشه پل`, `پل سواره`, `پل هوایی`],
+        triggers: [`bridge=yes`, `پل`]
+      },
+      {
+        id: `street_tree`,
+        classUri: `tlgd:StreetTree`,
+        classFa: `درخت معبر`,
+        lgdo: `lgdo:Tree`,
+        osmTag: `natural=tree`,
+        allowedGeoms: [`point`],
+        synonyms: [`درخت`, `درخت خشکیده`, `شاخه شکسته`, `هرس`],
+        triggers: [`natural=tree`, `درخت`, `هرس`]
+      },
+      {
+        id: `gas_station`,
+        classUri: `tlgd:GasStation`,
+        classFa: `جایگاه سوخت`,
+        lgdo: `lgdo:Fuel`,
+        osmTag: `amenity=fuel`,
+        allowedGeoms: [`point`, `polygon`],
+        synonyms: [`پمپ بنزین`, `جایگاه سوخت`, `سی‌ان‌جی`],
+        triggers: [`amenity=fuel`, `جایگاه سوخت`, `پمپ بنزین`]
+      }
+    ];
+
+    let currentOntoCat = `all`;
+    let selectedOntoId = `bridge`;
+    let currentStageIdx = 0;
+
+    function filterOntology(cat) {
+      currentOntoCat = cat;
+      const buttons = document.querySelectorAll(`[data-onto-cat]`);
+      buttons.forEach(function (btn) {
+        const isMatch = btn.dataset.ontoCat === cat;
+        btn.classList.toggle(`is-active`, isMatch);
+        btn.setAttribute(`aria-pressed`, isMatch ? `true` : `false`);
+      });
+      const filtered = cat === `all`
+        ? ONTOLOGY_CLASSES
+        : ONTOLOGY_CLASSES.filter(function (c) { return c.cat === cat; });
+      if (filtered.length > 0 && !filtered.some(function (c) { return c.id === selectedOntoId; })) {
+        selectedOntoId = filtered[0].id;
+      }
+      renderOntologyGrid(filtered);
+      renderOntologyDetail(selectedOntoId);
+    }
+
+    function renderOntologyGrid(list) {
+      const container = document.getElementById(`onto-node-grid`);
+      if (!container) return;
+      container.innerHTML = ``;
+      list.forEach(function (item) {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `node-btn` + (item.id === selectedOntoId ? ` is-selected` : ``);
+        btn.setAttribute(`aria-pressed`, item.id === selectedOntoId ? `true` : `false`);
+        btn.onclick = function () {
+          selectedOntoId = item.id;
+          renderOntologyGrid(list);
+          renderOntologyDetail(item.id);
+        };
+        const titleEl = document.createElement(`span`);
+        titleEl.className = `node-btn-title`;
+        titleEl.textContent = item.fa;
+        const codeEl = document.createElement(`span`);
+        codeEl.className = `node-btn-code`;
+        codeEl.textContent = item.uri;
+        btn.appendChild(titleEl);
+        btn.appendChild(codeEl);
+        container.appendChild(btn);
+      });
+    }
+
+    function renderOntologyDetail(id) {
+      const item = ONTOLOGY_CLASSES.find(function (c) { return c.id === id; }) || ONTOLOGY_CLASSES[0];
+      const catEl = document.getElementById(`onto-detail-cat`);
+      const titleEl = document.getElementById(`onto-detail-title`);
+      const uriEl = document.getElementById(`onto-detail-uri`);
+      const descEl = document.getElementById(`onto-detail-desc`);
+      const parentEl = document.getElementById(`onto-detail-parent`);
+      const tagsEl = document.getElementById(`onto-detail-tags`);
+      const propsEl = document.getElementById(`onto-detail-props`);
+      const ttlEl = document.getElementById(`onto-detail-ttl`);
+
+      if (catEl) catEl.textContent = item.catLabel;
+      if (titleEl) titleEl.innerHTML = item.fa + ` (<bdi dir="ltr">` + item.en + `</bdi>)`;
+      if (uriEl) uriEl.textContent = item.uri;
+      if (descEl) descEl.textContent = item.desc;
+      if (parentEl) parentEl.innerHTML = `<code>` + item.parent + `</code>`;
+      if (tagsEl) tagsEl.innerHTML = `<bdi dir="ltr">` + item.tags + `</bdi>`;
+      if (propsEl) propsEl.innerHTML = `<bdi dir="ltr">` + item.props + `</bdi>`;
+      if (ttlEl) ttlEl.textContent = item.ttl;
+    }
+
+    function selectReasoning(id) {
+      const scenario = REASONING_SCENARIOS[id];
+      if (!scenario) return;
+      const buttons = document.querySelectorAll(`[data-reason-id]`);
+      buttons.forEach(function (btn) {
+        const isMatch = btn.dataset.reasonId === id;
+        btn.classList.toggle(`is-active`, isMatch);
+        btn.setAttribute(`aria-pressed`, isMatch ? `true` : `false`);
+      });
+
+      const titleEl = document.getElementById(`reason-title`);
+      const subEl = document.getElementById(`reason-subtitle`);
+      const badgeEl = document.getElementById(`reason-badge`);
+      const inputEl = document.getElementById(`reason-input`);
+      const outputEl = document.getElementById(`reason-output`);
+      const explainEl = document.getElementById(`reason-explain`);
+
+      if (titleEl) titleEl.textContent = scenario.title;
+      if (subEl) subEl.textContent = scenario.subtitle;
+      if (badgeEl) {
+        badgeEl.textContent = scenario.badge;
+        badgeEl.className = `tag-chip ` + scenario.badgeClass;
+      }
+      if (inputEl) inputEl.textContent = scenario.input;
+      if (outputEl) outputEl.textContent = scenario.output;
+      if (explainEl) explainEl.textContent = scenario.explain;
+    }
+
+    function selectPipelineStage(idx) {
+      if (idx < 0 || idx >= PIPELINE_STAGES.length) return;
+      currentStageIdx = idx;
+      const stage = PIPELINE_STAGES[idx];
+
+      const tabs = document.querySelectorAll(`[data-stage-idx]`);
+      tabs.forEach(function (tab) {
+        const active = Number(tab.dataset.stageIdx) === idx;
+        tab.classList.toggle(`is-active`, active);
+        tab.setAttribute(`aria-selected`, active ? `true` : `false`);
+      });
+
+      const prevBtn = document.getElementById(`btn-prev-stage`);
+      const nextBtn = document.getElementById(`btn-next-stage`);
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === PIPELINE_STAGES.length - 1;
+
+      const titleEl = document.getElementById(`stage-title`);
+      const descEl = document.getElementById(`stage-desc`);
+      const traceEl = document.getElementById(`stage-trace`);
+      const graphsEl = document.getElementById(`stage-graphs`);
+
+      if (titleEl) titleEl.textContent = stage.title;
+      if (descEl) descEl.textContent = stage.desc;
+      if (traceEl) traceEl.textContent = stage.trace;
+      if (graphsEl) {
+        graphsEl.innerHTML = ``;
+        stage.graphs.forEach(function (g) {
+          const span = document.createElement(`span`);
+          span.className = `tag-chip slate`;
+          span.textContent = g;
+          graphsEl.appendChild(span);
+        });
+      }
+
+      const allStageSvgIds = [`svg-stage-0`, `svg-stage-1`, `svg-stage-2`, `svg-stage-3`];
+      allStageSvgIds.forEach(function (sid) {
+        const el = document.getElementById(sid);
+        if (!el) return;
+        const isCurrent = sid === stage.activeSvg;
+        el.setAttribute(`fill`, isCurrent ? `var(--primary-container)` : `var(--surface-container-low)`);
+        el.setAttribute(`stroke`, isCurrent ? `var(--primary)` : `var(--outline-variant)`);
+        el.setAttribute(`stroke-width`, isCurrent ? `2.5` : `1.5`);
+      });
+
+      const highlightTargets = [`svg-box-pub`, `svg-box-priv`, `svg-box-semi`, `svg-box-uns`, `svg-graph-hist`, `svg-graph-curr`, `svg-graph-priv`, `svg-graph-conf`, `svg-viz-box`];
+      highlightTargets.forEach(function (tid) {
+        const el = document.getElementById(tid);
+        if (!el) return;
+        const isHi = stage.highlightGraphs.indexOf(tid) !== -1;
+        el.setAttribute(`opacity`, isHi ? `1` : `0.45`);
+      });
+    }
+
+    function stepPipeline(delta) {
+      selectPipelineStage(currentStageIdx + delta);
+    }
+
+    function loadYamlPreset(text, geom) {
+      const inputEl = document.getElementById(`yaml-query-input`);
+      const geomEl = document.getElementById(`yaml-geom-select`);
+      if (inputEl) inputEl.value = text;
+      if (geomEl) geomEl.value = geom;
+      evaluateYamlPipeline();
+    }
+
+    function evaluateYamlPipeline() {
+      const inputEl = document.getElementById(`yaml-query-input`);
+      const geomEl = document.getElementById(`yaml-geom-select`);
+      if (!inputEl || !geomEl) return;
+
+      const raw = inputEl.value.trim();
+      const geom = geomEl.value;
+      const lower = raw.toLowerCase();
+
+      let matched = null;
+      for (let i = 0; i < YAML_RULES.length; i++) {
+        const rule = YAML_RULES[i];
+        const hit = rule.triggers.some(function (t) {
+          return lower.indexOf(t.toLowerCase()) !== -1;
+        });
+        if (hit) {
+          matched = rule;
+          break;
+        }
+      }
+
+      const stepsList = document.getElementById(`yaml-steps-list`);
+      const qaBadge = document.getElementById(`yaml-qa-badge`);
+      const classFaEl = document.getElementById(`yaml-class-fa`);
+      const classUriEl = document.getElementById(`yaml-class-uri`);
+      const lgdoEl = document.getElementById(`yaml-lgdo-align`);
+      const osmEl = document.getElementById(`yaml-osm-tag`);
+      const geomsEl = document.getElementById(`yaml-allowed-geoms`);
+      const synEl = document.getElementById(`yaml-synonyms`);
+      const trigEl = document.getElementById(`yaml-trig-output`);
+
+      if (!matched) {
+        if (qaBadge) {
+          qaBadge.textContent = `ارجاع به سبد ممیزی / بدون نگاشت مستقیم`;
+          qaBadge.className = `tag-chip`;
+        }
+        if (classFaEl) classFaEl.textContent = `برچسب یا عبارت ناشناخته (Audit Bucket)`;
+        if (classUriEl) classUriEl.textContent = `tlgd:UnmappedTagAudit`;
+        if (lgdoEl) lgdoEl.textContent = `—`;
+        if (osmEl) osmEl.textContent = raw || `ورودی خالی`;
+        if (geomsEl) geomsEl.textContent = geom;
+        if (synEl) synEl.textContent = `واژه‌ای در فهرست alt_labels_fa یافت نشد (مانند نهر، جوب، قنات، منهول، پل، پله مترو).`;
+        if (trigEl) trigEl.textContent = `# برچسب بدون نگاشت در قرنطینه ممیزی نگهداری می‌شود تا بی‌صدا حذف نگردد.`;
+        if (stepsList) {
+          stepsList.innerHTML = ``;
+          const li = document.createElement(`li`);
+          li.className = `step-trace-item`;
+          li.innerHTML = `<span class="index-num">۰۲</span><div><strong>سبد ممیزی برچسب‌های ناشناخته:</strong> عبارت واردشده با قوانین فعلی <code>osm-tags-to-tlgd.yaml</code> مطابقت نداشت و برای بررسی به صف ممیزی فرستاده شد.</div>`;
+          stepsList.appendChild(li);
+        }
+        return;
+      }
+
+      const geomOk = matched.allowedGeoms.indexOf(geom) !== -1;
+      const isOsmInput = raw.indexOf(`=`) !== -1;
+
+      if (qaBadge) {
+        qaBadge.textContent = geomOk ? `تایید قرارداد هندسه` : `قرنطینه QA (عدم انطباق هندسه)`;
+        qaBadge.className = `tag-chip ` + (geomOk ? `positive` : `error`);
+      }
+      if (classFaEl) classFaEl.textContent = matched.classFa;
+      if (classUriEl) classUriEl.textContent = matched.classUri;
+      if (lgdoEl) lgdoEl.innerHTML = `<code>` + matched.lgdo + `</code>`;
+      if (osmEl) osmEl.innerHTML = `<code>` + matched.osmTag + `</code>`;
+      if (geomsEl) geomsEl.innerHTML = `<code>` + matched.allowedGeoms.join(`, `) + `</code>`;
+      if (synEl) synEl.textContent = matched.synonyms.join(` · `);
+
+      const steps = [
+        { num: `۰۱`, title: `ایندکس‌سازی حافظه و اولویت`, body: `پارس کردن <code>osm-tags-to-tlgd.yaml</code> و قفل‌کردن نسخه قوانین (<code>ruleset_version: v1.4</code>).` },
+        { num: `۰۲`, title: `نرمال‌سازی و تطبیق واژگانی`, body: isOsmInput ? `تطبیق مستقیم برچسب <code>` + matched.osmTag + `</code> با اولویت‌دهی برچسب اختصاصی.` : `استخراج کلاس کاندید از متن فارسی ۱۳۷ از طریق مترادف‌های <code>alt_labels_fa</code>.` },
+        { num: `۰۳`, title: `بررسی قرارداد هندسه`, body: geomOk ? `هندسه <code>` + geom + `</code> با فهرست مجاز <code>` + matched.allowedGeoms.join(`, `) + `</code> سازگار است.` : `خطای QA: هندسه <code>` + geom + `</code> برای <code>` + matched.classUri + `</code> نامعتبر است؛ عارضه به قرنطینه QA هدایت شد.` },
+        { num: `۰۴`, title: `صدور کواد RDF / PROV-O`, body: `انتساب نوع <code>` + matched.classUri + `</code> و هم‌ترازی <code>` + matched.lgdo + `</code> همراه با برچسب‌های دوزبانه.` },
+        { num: `۰۵`, title: `همگام‌سازی دلتا (history / current)`, body: geomOk ? `اجرای DELETE/INSERT در گراف <code>osmgraph:current</code> و ثبت تاریخچه.` : `توقف ارتقا به <code>osmgraph:current</code> تا اصلاح خطای هندسه.` },
+        { num: `۰۶`, title: `تطبیق و مرز اعتماد VGI`, body: `مقایسه با گراف خصوصی شهرداری برای صدور <code>ReconciliationLink</code> یا <code>ConflictRecord</code>.` },
+        { num: `۰۷`, title: `به‌روزرسانی نمای مادی‌شده`, body: geomOk ? `ارسال شاخص به کاشی‌های نقشه و داشبورد مناطق ۱ تا ۲۲.` : `جلوگیری از انتشار عارضه معیوب به داشبورد.` }
+      ];
+
+      if (stepsList) {
+        stepsList.innerHTML = ``;
+        steps.forEach(function (s) {
+          const li = document.createElement(`li`);
+          li.className = `step-trace-item`;
+          li.innerHTML = `<span class="index-num">` + s.num + `</span><div><strong>` + s.title + `:</strong> <span class="muted">` + s.body + `</span></div>`;
+          stepsList.appendChild(li);
+        });
+      }
+
+      if (trigEl) {
+        if (!geomOk) {
+          trigEl.textContent = `# قرنطینه QA به دلیل مغایرت هندسه\ngraph:qa_quarantine {\n  tres:candidate-01 tlgd:rawGeom "${geom}" ;\n    tlgd:qaError "Expected ${matched.allowedGeoms.join(` or `)} for ${matched.classUri}" .\n}`;
+        } else if (isOsmInput) {
+          trigEl.textContent = `osmgraph:history {\n  osm:rev-9821 a ${matched.classUri} , tlgd:OsmPrimitiveRevision ;\n    rdfs:label "${matched.classFa}"@fa ;\n    prov:wasGeneratedBy osm:changeset-4410 ;\n    tlgd:rulesetVersion "v1.4" .\n}`;
+        } else {
+          trigEl.textContent = `mungraph:assets {\n  tres:report-137-884 a tlgd:CitizenReport ;\n    tlgd:candidateClass ${matched.classUri} ;\n    tlgd:matchedSynonym "${matched.synonyms[0]}"@fa ;\n    tlgd:rawText "${raw}"@fa .\n}`;
+        }
+      }
+    }
+
+    function initRevealObserver() {
+      const sections = document.querySelectorAll(`.reveal-section`);
+      if (!(`IntersectionObserver` in window)) {
+        sections.forEach(function (el) { el.classList.add(`is-visible`); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      sections.forEach(function (el) { obs.observe(el); });
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      filterOntology(`all`);
+      selectReasoning(`transitive`);
+      selectPipelineStage(0);
+      evaluateYamlPipeline();
+      initRevealObserver();
+    });
+  </script>
+</body>
+</html>
