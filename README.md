@@ -1104,7 +1104,237 @@ SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 
 ---
 
-## 8. Roadmap & Next Steps (`v0.1.0-demo` Readiness)
+## 8. Case study from the Chapter 5 of "From Data to Descission"
+
+### Indicator Modeling (`شاخص`) — Ontology vs. Controlled Vocabulary
+
+**شاخص** is the Persian term corresponding to **Indicator** (also called metric or index). The source (Page 436) describes indicators in two complementary ways:
+
+1. **Types of indicators** (absolute number, ratio, percentage, rate, average, per capita, qualitative value, composite indicator, etc.).
+2. **Metadata / components** that every indicator record should carry (name, code, definition, purpose, subject domain, unit, formula, numerator/denominator, data source, owner, measurement period, spatial scope, current value, baseline, target, etc.).
+
+These two layers map cleanly onto the separation already used in this project between the **OWL ontology** (`tlgd:`) and the **faceted SKOS thesaurus** (`th:`).
+
+#### Design Decision
+
+| Concern | Recommended Home | Rationale |
+|---------|------------------|-----------|
+| List of indicator *types* (عدد مطلق، نسبت، درصد، نرخ، میانگین، سرانه، امتیاز، مقدار کیفی، شاخص ترکیبی، …) | **Controlled vocabulary** (`th:`) | Lexical classification, bilingual labels, scope notes, examples, and easy extension without changing the ontology. |
+| Structural attributes of an indicator instance (code, definition, formula, unit, data source, spatial scope, baseline, target, current value, …) | **Ontology** (`tlgd:`) | Domain/range constraints, cardinality, SHACL validation, and linking to other entities (agents, administrative boundaries, evidence, activities). |
+| Controlled value lists used by some attributes (subject domains, units, spatial scopes, etc.) | **Thesaurus** (referenced from ontology properties) | Reusable controlled lists. |
+
+The ontology defines *what an Indicator is and how it connects to the rest of the urban knowledge graph*. The thesaurus defines *how people name and classify indicators*.
+
+#### Ontology (`tlgd:`) — Indicator Class and Properties
+
+```turtle
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+@prefix tlgd: <https://w3id.org/tehran-lgd/ontology#> .
+
+tlgd:Indicator a owl:Class ;
+  rdfs:label "Indicator"@en , "شاخص"@fa ;
+  rdfs:comment "A measurable indicator used for urban services monitoring, reporting, and decision support."@en ,
+               "شاخص قابل اندازه‌گیری برای پایش، گزارش‌دهی و پشتیبانی تصمیم در خدمات شهری."@fa ;
+  rdfs:subClassOf prov:Entity .
+
+# --- Core identification & description ---
+tlgd:indicatorCode a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:string ;
+  rdfs:label "indicator code"@en , "کد شاخص"@fa .
+
+tlgd:definition a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:string ;
+  rdfs:label "definition"@en , "تعریف"@fa .
+
+tlgd:purpose a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:string ;
+  rdfs:label "purpose"@en , "هدف استفاده"@fa .
+
+tlgd:formula a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:string ;
+  rdfs:label "formula"@en , "فرمول"@fa .
+
+tlgd:numerator a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:string ;
+  rdfs:label "numerator"@en , "صورت"@fa .
+
+tlgd:denominator a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:string ;
+  rdfs:label "denominator"@en , "مخرج"@fa .
+
+tlgd:unit a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:string ;
+  rdfs:label "unit"@en , "واحد"@fa .
+  # Alternative: object property pointing to a unit concept in the thesaurus
+
+# --- Classification (points to thesaurus) ---
+tlgd:hasIndicatorType a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has indicator type"@en , "دارای نوع شاخص"@fa .
+
+tlgd:hasSubjectDomain a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has subject domain"@en , "حوزه موضوعی"@fa .
+
+# --- Values & targets ---
+tlgd:currentValue a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:decimal ;
+  rdfs:label "current value"@en , "مقدار فعلی"@fa .
+
+tlgd:baselineValue a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:decimal ;
+  rdfs:label "baseline value"@en , "خط مبنا"@fa .
+
+tlgd:targetValue a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:decimal ;
+  rdfs:label "target value"@en , "مقدار هدف"@fa .
+
+# --- Provenance, responsibility & scope ---
+tlgd:hasDataSource a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range prov:Entity ;
+  rdfs:label "has data source"@en , "منبع داده"@fa .
+
+tlgd:dataOwner a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range prov:Agent ;
+  rdfs:label "data owner"@en , "مالک داده"@fa .
+
+tlgd:calculationResponsible a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range prov:Agent ;
+  rdfs:label "calculation responsible"@en , "مسئول محاسبه"@fa .
+
+tlgd:measurementPeriod a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range xsd:string ;
+  rdfs:label "measurement period"@en , "دوره اندازه‌گیری"@fa .
+
+tlgd:hasSpatialScope a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range tlgd:AdminBoundary ;
+  rdfs:label "has spatial scope"@en , "قلمرو مکانی"@fa .
+```
+
+#### Controlled Vocabulary (`th:`) — Indicator Types
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+
+th:SchemeIndicatorTypes a skos:ConceptScheme ;
+  dct:title "Indicator Types"@en , "انواع شاخص"@fa .
+
+th:Indicator a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:topConceptOf th:SchemeIndicatorTypes ;
+  skos:prefLabel "Indicator"@en , "شاخص"@fa ;
+  skos:exactMatch wd:Q860554 .   # performance indicator
+
+th:AbsoluteNumber a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Absolute Number"@en , "عدد مطلق"@fa ;
+  skos:scopeNote "A simple count, e.g. number of active projects."@en ;
+  skos:example "تعداد پروژه‌های فعال = ۲۵۰"@fa .
+
+th:Ratio a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Ratio"@en , "نسبت"@fa ;
+  skos:example "نسبت درآمد محقق‌شده به پیش‌بینی = ۰.۹۲"@fa .
+
+th:Percentage a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Percentage"@en , "درصد"@fa ;
+  skos:example "درصد پیشرفت فیزیکی = ۶۵٪"@fa .
+
+th:Rate a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Rate"@en , "نرخ"@fa ;
+  skos:example "نرخ تصادفات = ۳.۲ مورد به ازای هر ۱۰۰۰ خودرو"@fa .
+
+th:Average a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Average / Mean"@en , "میانگین"@fa ;
+  skos:example "متوسط زمان سفر = ۴۸ دقیقه"@fa .
+
+th:PerCapita a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Per Capita"@en , "سرانه"@fa ;
+  skos:example "سرانه فضای سبز = ۲۳ مترمربع"@fa .
+
+th:RateOfChange a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Rate of Change"@en , "نرخ تغییر"@fa ;
+  skos:example "رشد درآمد نسبت به سال قبل = +۱۲٪"@fa .
+
+th:Score a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Score"@en , "امتیاز"@fa ;
+  skos:example "امتیاز رضایت شهروندان = ۴.۲ از ۵"@fa .
+
+th:QualitativeValue a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Qualitative Value"@en , "مقدار کیفی"@fa ;
+  skos:example "سطح آمادگی دیجیتال = «پیشرفته»"@fa .
+
+th:CompositeIndicator a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Composite Indicator"@en , "شاخص ترکیبی"@fa ;
+  skos:example "شاخص کیفیت زندگی = ۷۲ از ۱۰۰"@fa .
+```
+
+#### Minimal Instance Example
+
+```turtle
+@prefix tlgd: <https://w3id.org/tehran-lgd/ontology#> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+@prefix tres: <https://w3id.org/tehran-lgd/resource/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+tres:indicator_green_space_per_capita a tlgd:Indicator ;
+  rdfs:label "سرانه فضای سبز"@fa , "Green space per capita"@en ;
+  tlgd:indicatorCode "ENV-GS-01" ;
+  tlgd:definition "مساحت فضای سبز به ازای هر نفر در محدوده مورد نظر."@fa ;
+  tlgd:hasIndicatorType th:PerCapita ;
+  tlgd:unit "m²/person" ;
+  tlgd:currentValue "23.0"^^xsd:decimal ;
+  tlgd:baselineValue "18.5"^^xsd:decimal ;
+  tlgd:targetValue "25.0"^^xsd:decimal ;
+  tlgd:hasSpatialScope tres:district_20 ;
+  tlgd:measurementPeriod "سالانه" .
+```
+
+This section can be added to the README under a new heading such as **“Modeling Indicators (شاخص)”** or as a subsection of the ontology/thesaurus architecture discussion. It gives both authorities and implementers a concrete, copy-paste-ready pattern that stays consistent with the rest of the `tlgd:` / `th:` design.
+
+## 9. Roadmap & Next Steps (`v0.1.0-demo` Readiness)
 
 - [x] Bilingual core OWL scaffolding (`ontology/tlgd-core.ttl`)
 - [x] Declarative YAML mapping with Persian NLP synonyms (`mappings/osm-tags-to-tlgd.yaml`)
