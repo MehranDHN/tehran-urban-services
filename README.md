@@ -882,34 +882,22 @@ import yaml
 
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 ```
-```
----
-# End-to-End NER Example: Persian *137* Report & Vocabulary Growth
+## 7. Data Governance & Licensing Isolation
 
-This section is repeated from above for emphasis.
-
----
-## 1. Raw Input (*137* Unstructured Report)
-
-(Repeated from section 1)
+* **Public / ODbL Zone:** `osmgraph:history`, `osmgraph:current`, and `osmgraph:changeset/*` hold OSM-derived triples.
+* **Private / Municipal Zone:** `graph:municipal/*` holds internal asset registers, *137* complaints, contractor SLAs, IIIF evidence links, and inspection logs.
+* **Controlled Integration:** Only explicitly reconciled outputs and aggregated monitoring KPIs are materialized to dashboards.
 
 ---
-## 2. Step-by-Step NER Processing (Hybrid Cascade)
 
-(Repeated from section 2)
+## 8. Roadmap & Next Steps (`v0.1.0-demo` Readiness)
 
----
-## 3. Deterministic Ontology Bridge & Provenance Output
-
-(Repeated from section 3)
-
----
-## 4. Candidate Terms Routed to `graph:conflicts` (Steward Review Queue)
-
-(Repeated from section 4)
-
----
-## 5. How This Improves the Pipeline Over Time
-
-(Repeated from section 5)
-```
+- [x] Bilingual core OWL scaffolding (`ontology/tlgd-core.ttl`)
+- [x] Declarative YAML mapping with Persian NLP synonyms (`mappings/osm-tags-to-tlgd.yaml`)
+- [x] Named-graph PROV-O delta examples & SPARQL reconciliation update
+- [ ] Freeze `v0.1.0-demo`: align prefixes/IRIs/paths across all files & add a `LICENSE` file
+- [ ] Add Gemini Notebook executive slides & architecture infographic (`assets/`)
+- [ ] Implement minimal vertical slice: streaming Python `.osc` → TriG emitter (`pipeline/osc_to_trig.py`)
+- [ ] Add SHACL validation shapes (`pyshacl`) & GitHub Actions CI checks
+- [ ] Add IIIF Presentation API 3.0 manifest template for field photos & engineering plans
+- [ ] Launch pilot in 1–2 Tehran districts covering street lighting, storm drains, and crosswalks
