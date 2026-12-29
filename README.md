@@ -480,47 +480,9 @@ Rather than nesting *what* an asset is, *what happened to it*, and *what conditi
 * **Explicit non-goals:** Keep instance IDs, parcel/CAD numbers, exact `admin_level` polygons, and SLA thresholds out of the concept scheme. Reference them by URI/ID.
 * **Governed growth:** Allow ETL collectors to propose new colloquial Persian terms into a staging queue without blocking ingestion.
 
----
-## 5. Starter SKOS Turtle (`thesaurus/tlgd-thesaurus-starter.ttl`)
-
-```turtle
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix dct:  <http://purl.org/dc/terms/> .
-@prefix tlgd: <https://w3id.org/tehran/tlgd#> .
-@prefix th:   <https://w3id.org/tehran/thesaurus#> .
-
-th:SchemeObjects a skos:ConceptScheme ;
-  dct:title "Tehran Urban Services Thesaurus — Objects & Assets"@en ,
-            "اصطلاح‌نامه خدمات شهری تهران — دارایی‌ها و سازه‌ها"@fa .
-
-th:DrainageAssets a skos:Concept ;
-  skos:inScheme th:SchemeObjects ;
-  skos:topConceptOf th:SchemeObjects ;
-  skos:prefLabel "Drainage & Hydraulic Assets"@en , "تأسیسات زهکشی و هیدرولیک"@fa .
-
-th:HeritageAssets a skos:Concept ;
-  skos:inScheme th:SchemeObjects ;
-  skos:topConceptOf th:SchemeObjects ;
-  skos:prefLabel "Heritage & Historic Structures"@en , "سازه‌های تاریخی و میراثی"@fa .
-
-th:StormDrain a skos:Concept ;
-  skos:inScheme th:SchemeObjects ;
-  skos:broader th:DrainageAssets ;
-  skos:prefLabel "Storm Drain"@en , "شبکه دفع آب‌های سطحی"@fa ;
-  skos:altLabel "جوب"@fa , "نهر"@fa , "کانیوو"@fa ;
-  skos:scopeNote "Use for municipal surface/stormwater conveyance. For citizen waterlogging complaints, pair with Condition and Channel facets during reconciliation."@en ;
-  skos:exactMatch tlgd:StormDrain .
-
-th:QanatSegment a skos:Concept ;
-  skos:inScheme th:SchemeObjects ;
-  skos:broader th:DrainageAssets , th:HeritageAssets ; # Polyhierarchy
-  skos:prefLabel "Qanat Segment"@en , "بخش قنات"@fa ;
-  skos:altLabel "قنات"@fa , "مظهر قنات"@fa ;
-  skos:exactMatch tlgd:QanatSegment .
-```
 
 ---
-## 6. Pipeline Integration & Candidate-Term Governance
+## 5. Pipeline Integration & Candidate-Term Governance
 
 To keep connectors from polluting the ubiquitous language while still capturing real field jargon:
 
@@ -565,66 +527,248 @@ The authoritative source (`thesaurus/tlgd-thesaurus.ttl`) captures rich RDF/SKOS
 
 ```turtle
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
-@prefix tlgd: <https://w3id.org/tehran/tlgd#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix th:   <https://w3id.org/tehran/thesaurus#> .
+@prefix tlgd: <https://w3id.org/tehran-lgd/ontology#> .
 
-th:SchemeObjects a skos:ConceptScheme ;
-  dct:title "Tehran Urban Services Thesaurus — Objects & Assets"@en ,
-            "اصطلاح‌نامه خدمات شهری تهران — دارایی‌ها و سازه‌ها"@fa .
+# ========== FACET 1: OBJECTS / ASSETS ==========
+th:TUMMSSchema a skos:ConceptScheme ;
+  dct:title "Tehran Urban Services — Objects & Assets"@en ,
+            "خدمات شهری تهران — دارایی‌ها و سازه‌ها"@fa .
 
-th:DrainageAssets a skos:Concept ;
-  skos:inScheme th:SchemeObjects ;
-  skos:topConceptOf th:SchemeObjects ;
-  skos:prefLabel "Drainage & Hydraulic Assets"@en , "تأسیسات زهکشی و هیدرولیک"@fa ;
-  rdfs:label "Drainage & Hydraulic Assets"@en , "تأسیسات زهکشی و هیدرولیک"@fa .
+th:DrainageAndHydraulic a skos:Concept ;
+  skos:inScheme th:TUMMSSchema ;
+  skos:topConceptOf th:TUMMSSchema ;
+  skos:prefLabel "Drainage & Hydraulic Assets"@en , "تأسیسات زهکشی و هیدرولیک"@fa .
 
-th:HeritageAssets a skos:Concept ;
-  skos:inScheme th:SchemeObjects ;
-  skos:topConceptOf th:SchemeObjects ;
-  skos:prefLabel "Heritage & Historic Structures"@en , "سازه‌های تاریخی و میراثی"@fa ;
-  rdfs:label "Heritage & Historic Structures"@en , "سازه‌های تاریخی و میراثی"@fa .
+th:StormwaterNetwork a skos:Concept ;
+  skos:inScheme th:TUMMSSchema ;
+  skos:broader th:DrainageAndHydraulic ;
+  skos:prefLabel "Stormwater Network"@en , "شبکه دفع آب‌های سطحی"@fa ;
+  skos:scopeNote "Entire surface drainage system including channels, inlets, and outfalls."@en .
 
 th:StormDrain a skos:Concept ;
-  skos:inScheme th:SchemeObjects ;
-  skos:broader th:DrainageAssets ;
-  skos:prefLabel "Storm Drain"@en , "شبکه دفع آب‌های سطحی"@fa ;
-  skos:altLabel "جوب"@fa , "نهر"@fa , "کانیوو"@fa ;
-  skos:hiddenLabel "جوی آب"@fa ;
-  skos:scopeNote "Municipal surface/stormwater conveyance. Pair with Condition and Channel facets when tagging 137 waterlogging complaints."@en ;
-  skos:closeMatch tlgd:StormDrain .
+  skos:inScheme th:TUMMSSchema ;
+  skos:broader th:StormwaterNetwork ;
+  skos:prefLabel "Storm Drain"@en , "دهانه یا کانال هدایت آب‌های سطحی"@fa ;
+  skos:altLabel "جوب"@fa , "نهر"@fa , "کانیوو"@fa , "جوی آب"@fa ;
+  skos:hiddenLabel "کانال آب"@fa , "آب رو"@fa ;
+  skos:scopeNote "Use for municipal surface/stormwater conveyance. Pair with Condition facet for citizen complaints about flooding or blockage."@en ;
+  skos:exactMatch tlgd:StormDrain .
+
+th:ManholeCover a skos:Concept ;
+  skos:inScheme th:TUMMSSchema ;
+  skos:broader th:StormwaterNetwork ;
+  skos:prefLabel "Manhole Cover"@en , "دریچه منهول"@fa ;
+  skos:altLabel "آدم‌رو"@fa , "دریچه"@fa ;
+  skos:exactMatch tlgd:ManholeCover .
 
 th:QanatSegment a skos:Concept ;
-  skos:inScheme th:SchemeObjects ;
-  skos:broader th:DrainageAssets , th:HeritageAssets ; # Polyhierarchy
+  skos:inScheme th:TUMMSSchema ;
+  skos:broader th:DrainageAndHydraulic , th:HeritageStructures ;  # polyhierarchy
   skos:prefLabel "Qanat Segment"@en , "بخش قنات"@fa ;
   skos:altLabel "قنات"@fa , "مظهر قنات"@fa ;
   skos:exactMatch tlgd:QanatSegment .
+
+th:StreetLighting a skos:Concept ;
+  skos:inScheme th:TUMMSSchema ;
+  skos:topConceptOf th:TUMMSSchema ;
+  skos:prefLabel "Street Lighting Assets"@en , "تأسیسات روشنایی معابر"@fa .
+
+th:StreetLight a skos:Concept ;
+  skos:inScheme th:TUMMSSchema ;
+  skos:broader th:StreetLighting ;
+  skos:prefLabel "Street Light"@en , "چراغ روشنایی معبر"@fa ;
+  skos:altLabel "چراغ برق"@fa , "پایه چراغ"@fa ;
+  skos:exactMatch tlgd:StreetLight .
+
+th:SolarStreetLight a skos:Concept ;
+  skos:inScheme th:TUMMSSchema ;
+  skos:broader th:StreetLight ;
+  skos:prefLabel "Solar Street Light"@en , "چراغ روشنایی خورشیدی"@fa .
+
+th:HeritageStructures a skos:Concept ;
+  skos:inScheme th:TUMMSSchema ;
+  skos:topConceptOf th:TUMMSSchema ;
+  skos:prefLabel "Heritage & Historic Structures"@en , "سازه‌های تاریخی و میراثی"@fa .
+
+# ========== FACET 2: ACTIVITIES / PROCESSES ==========
+th:SchemeActivities a skos:ConceptScheme ;
+  dct:title "Activities & Processes"@en , "فعالیت‌ها و فرآیندها"@fa .
+
+th:ObservationActivity a skos:Concept ;
+  skos:inScheme th:SchemeActivities ;
+  skos:prefLabel "Observation / Inspection"@en , "عملیات نظارت"@fa ;
+  skos:altLabel "بازدید"@fa , "نظارت میدانی"@fa ;
+  skos:exactMatch tlgd:ObservationActivity .
+
+th:ConstructionActivity a skos:Concept ;
+  skos:inScheme th:SchemeActivities ;
+  skos:prefLabel "Construction / Civil Works"@en , "عملیات عمرانی"@fa ;
+  skos:exactMatch tlgd:ConstructionActivity .
+
+th:ReportingActivity a skos:Concept ;
+  skos:inScheme th:SchemeActivities ;
+  skos:prefLabel "Reporting & Statistics"@en , "عملیات آمار و گزارش"@fa ;
+  skos:exactMatch tlgd:ReportingActivity .
+
+# ========== FACET 3: CONDITIONS & STATES ==========
+th:SchemeConditions a skos:ConceptScheme ;
+  dct:title "Conditions & States"@en , "وضعیت‌ها و شرایط"@fa .
+
+th:Clogged a skos:Concept ;
+  skos:inScheme th:SchemeConditions ;
+  skos:prefLabel "Clogged"@en , "مسدود"@fa ;
+  skos:altLabel "گرفته"@fa , "پر از زباله"@fa .
+
+th:Flooded a skos:Concept ;
+  skos:inScheme th:SchemeConditions ;
+  skos:prefLabel "Flooded / Waterlogged"@en , "آبگرفتگی"@fa ;
+  skos:altLabel "آب جمع شده"@fa , "سیلابی"@fa .
+
+th:Damaged a skos:Concept ;
+  skos:inScheme th:SchemeConditions ;
+  skos:prefLabel "Damaged"@en , "آسیب‌دیده"@fa ;
+  skos:altLabel "خراب"@fa , "شکسته"@fa .
+
+th:UnderRepair a skos:Concept ;
+  skos:inScheme th:SchemeConditions ;
+  skos:prefLabel "Under Repair"@en , "در حال تعمیر"@fa .
+
+# ========== FACET 4: EVIDENCE & CHANNELS ==========
+th:SchemeEvidence a skos:ConceptScheme ;
+  dct:title "Evidence & Channels"@en , "مدارک و کانال‌های ورودی"@fa .
+
+th:CitizenReport137 a skos:Concept ;
+  skos:inScheme th:SchemeEvidence ;
+  skos:prefLabel "137 Citizen Report"@en , "گزارش ۱۳۷"@fa ;
+  skos:altLabel "تماس ۱۳۷"@fa , "شکایت شهروندی"@fa .
+
+th:FieldPhoto a skos:Concept ;
+  skos:inScheme th:SchemeEvidence ;
+  skos:prefLabel "Field Photograph"@en , "عکس میدانی"@fa .
+
+th:IIIFManifest a skos:Concept ;
+  skos:inScheme th:SchemeEvidence ;
+  skos:prefLabel "IIIF Manifest"@en , "مانیفست IIIF"@fa .
 ```
 
+
+```mermaid
+graph TD
+    subgraph WasteObjects["Waste Management Assets"]
+        WC[Waste Containers<br/>مخازن پسماند]
+        WC --> WB[Waste Bin<br/>سطل زباله / مخزن]
+        WC --> LWC[Large Waste Container<br/>کانتینر]
+        WC --> UWC[Underground Container]
+
+        SWC[Specialized Containers]
+        SWC --> ORG[Organic<br/>پسماند تر]
+        SWC --> DRY[Dry / Recyclable<br/>پسماند خشک]
+        SWC --> HAZ[Hazardous]
+
+        VEH[Collection Vehicles]
+        VEH --> TRUCK[Waste Collection Truck<br/>ماشین زباله]
+        VEH --> COMP[Compactor Truck]
+
+        INF[Infrastructure]
+        INF --> TS[Transfer Station]
+        INF --> SORT[Sorting Facility]
+    end
+
+    subgraph WasteActivities["Waste Activities"]
+        COL[Waste Collection<br/>جمع‌آوری پسماند]
+        COL --> SCH[Scheduled]
+        COL --> DEM[On-demand]
+        SORTA[Sorting & Separation]
+        SWEEP[Street Sweeping<br/>جارو]
+        DISP[Disposal / Treatment]
+    end
+
+    subgraph WasteConditions["Waste-related Conditions"]
+        FULL[Full / Overflowing<br/>پر / سرریز]
+        EMPTY[Empty]
+        DAM[Damaged Container]
+    end
+```
 #### B. Hierarchical Tree Representation — *For Domain Experts, UI Dropdowns & Governance*
 
 A flattened, human-readable outline generated from the SKOS graph so managers, GIS stewards, and *137* operators can review facet structure, spot missing terms, and approve polyhierarchical placements without reading Turtle syntax:
 
 ```text
-Tehran Urban Services Thesaurus (Hierarchical View)
-├── [Facet] Objects & Assets (th:SchemeObjects)
-│   ├── Drainage & Hydraulic Assets
-│   │   ├── Storm Drain [pref: شبکه دفع آب‌های سطحی | alt: جوب, نهر, کانیوو]
-│   │   ├── Manhole Cover [pref: دریچه منهول | alt: آدم‌رو]
-│   │   └── Qanat Segment [pref: بخش قنات | alt: قنات, مظهر قنات] ↗ also under Heritage
-│   └── Heritage & Historic Structures
-│       └── Qanat Segment [↗ polyhierarchical link]
-├── [Facet] Activities & Processes (th:SchemeActivities)
-│   ├── Construction Activity (عملیات_orderani)
-│   ├── Observation Activity (عملیات_norman)
-│   ├── Research Activity (پژ�_ops)
-│   └── Reporting Activity (عملیات_norman_norman)
-└── [Facet] Conditions & States (th:SchemeConditions)
-    ├── Clogged (مسدود / گرفته)
-    ├── Damaged (آسیب‌دیده)
-    └── Under Repair (در حال مرمت)
+Tehran Urban Services Thesaurus
+│
+└── Facet: Objects / Assets
+    │
+    └── Waste Management Assets  (تأسیسات و تجهیزات مدیریت پسماند)
+        │
+        ├── Waste Containers  (مخازن پسماند)
+        │   ├── Waste Bin / Waste Basket  (مخزن پسماند / سطل زباله)
+        │   │   alt: سطل، مخزن، زباله‌دان
+        │   │   └── Public Waste Basket  (سطل زباله عمومی)
+        │   │       alt: سطل خیابانی
+        │   │
+        │   ├── Large Waste Container / Dumpster  (مخزن بزرگ پسماند)
+        │   │   alt: کانتینر، مخزن حجیم
+        │   │
+        │   └── Underground Waste Container  (مخزن زیرزمینی پسماند)
+        │       alt: مخزن دفنی
+        │
+        ├── Specialized Waste Containers
+        │   ├── Organic Waste Container  (مخزن پسماند تر / آلی)
+        │   │   alt: سطل تر، مخزن زباله تر
+        │   ├── Dry / Recyclable Waste Container  (مخزن پسماند خشک)
+        │   │   alt: سطل خشک، مخزن بازیافتی
+        │   └── Hazardous Waste Container  (مخزن پسماند خطرناک)
+        │
+        ├── Waste Collection Vehicles  (خودروهای جمع‌آوری پسماند)
+        │   ├── Waste Collection Truck  (کامیون جمع‌آوری زباله)
+        │   │   alt: ماشین زباله، کامیون پسماند
+        │   ├── Compactor Truck  (کامیون فشرده‌ساز)
+        │   └── Small Waste Vehicle  (خودروی کوچک جمع‌آوری)
+        │       alt: وانت زباله
+        │
+        └── Waste Infrastructure
+            ├── Transfer Station  (ایستگاه انتقال پسماند)
+            ├── Waste Sorting Facility  (مرکز تفکیک پسماند)
+            └── Landfill / Disposal Site  (محل دفن پسماند)
+
+└── Facet: Activities / Processes
+    │
+    └── Waste Management Activities  (فعالیت‌های مدیریت پسماند)
+        │
+        ├── Waste Collection  (جمع‌آوری پسماند)
+        │   alt: جمع‌آوری زباله
+        │   ├── Scheduled Collection  (جمع‌آوری برنامه‌ریزی‌شده)
+        │   └── On-demand Collection  (جمع‌آوری درخواستی)
+        │
+        ├── Waste Sorting & Separation  (تفکیک پسماند)
+        │   alt: جداسازی زباله
+        │
+        ├── Waste Transportation  (حمل پسماند)
+        │
+        ├── Street Cleaning / Sweeping  (نظافت و جاروی معابر)
+        │   alt: جارو، نظافت خیابان
+        │
+        └── Waste Disposal / Treatment  (دفع و پردازش پسماند)
+            ├── Landfilling  (دفن)
+            └── Recycling  (بازیافت)
+
+└── Facet: Conditions & States  (relevant to waste)
+    │
+    ├── Full / Overflowing  (پر / سرریز)
+    │   alt: لبریز، پر شده
+    ├── Empty  (خالی)
+    ├── Damaged Container  (مخزن آسیب‌دیده)
+    │   alt: سطل شکسته
+    └── Contaminated  (آلوده / مخلوط)
+
+└── Facet: Evidence & Channels
+    │
+    ├── 137 Waste Complaint  (شکایت پسماند ۱۳۷)
+    │   alt: زباله، بوی بد، سطل پر
+    └── Fill-level Sensor Reading  (قرائت سنسور سطح پرشدگی)
 ```
 ---
 ### 3. Role & Usage of the Controlled Vocabulary in the ETL Pipeline
