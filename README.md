@@ -2,11 +2,10 @@
 
 > **An OWL-compliant, LinkedGeoData-inspired Knowledge Management & Monitoring Framework for Urban Maintenance in Tehran Municipality**
 
+---
 ## 1. Executive Summary & Vision
 
 Urban management and maintenance in megacities like Tehran suffer from **data fragmentation**: road inventories, drainage networks, street furniture, contractor logs, field evidence (photos, drawings, videos), and citizen reports (e.g., *137* intake) live in disconnected silos with incompatible schemas.
-
-![Tehran Urban Services Ontology](/img/slide1.jpg)
 
 This project proposes an **ontology-based, OWL-compliant Urban Services framework** that serves as a **semantic integration and monitoring layer**—not a replacement for existing municipal GIS/CAD systems. It combines:
 
@@ -16,6 +15,7 @@ This project proposes an **ontology-based, OWL-compliant Urban Services framewor
 
 3. **Strict OSM-Compatible Data Isolation:** Continuous synchronization with public **OpenStreetMap (OSM)** diffs (ODbL) while keeping **proprietary municipal data strictly separated** in isolated named graphs—merged only inside a controlled **Data Enrichment & Integration Module** for exact observation, monitoring, and materialization to dashboards.
 
+---
 ## 2. Why OpenStreetMap & VGI Workflows? (Architectural Inspiration)
 
 OpenStreetMap (OSM) is one of the most successful **Volunteered Geographic Information (VGI)** and distributed knowledge-management systems in history. Rather than imposing a rigid, centralized database lock-in, OSM thrives because of three core principles that this platform adapts for **municipal knowledge management**:
@@ -28,9 +28,8 @@ OpenStreetMap (OSM) is one of the most successful **Volunteered Geographic Infor
 
 By pairing OSM's battle-tested **change-tracking workflow** with **LinkedGeoData (LGD)** semantic lifting, Tehran Municipality gains a living, auditable **Urban Knowledge Graph** where every asset state, document evidence, and maintenance decision is traceable.
 
-
 ![Three layers Architecture](/img/slide4.jpg)
-
+---
 ## 3. Ontology Architecture & Hierarchy
 
 The `tlgd:` ontology is structured into four interconnected modules rooted in **W3C PROV-O** (`prov:`), **OGC GeoSPARQL** (`geo:`), **LinkedGeoData** (`lgdo:`), and **IIIF Presentation API** (`sc:` / `iiif:`):
@@ -63,7 +62,7 @@ classDiagram
     class BuildingStorey["tlgd:BuildingStorey (طبقه ساختمان)"]
     class ShopUnit["tlgd:ShopUnit (واحد تجاری / مغازه)"]
     class ParkParcel["tlgd:ParkParcel (بوستان / فضای سبز)"]
-    class PublicServiceFacility["tlgd:PublicServiceFacility (خدمات عمومی)"]
+    class PublicServiceFacility["tlgd:PublicServiceFacility (خدمات generales)"]
     class GasStation["tlgd:GasStation (جایگاه سوخت)"]
     class Mosque["tlgd:Mosque (مسجد)"]
 
@@ -125,7 +124,7 @@ classDiagram
     prov_Agent <|-- Contributor
     prov_Agent <|-- MunicipalDepartment
 ```
-
+---
 ### Fine-Grained Operational Activities (`prov:Activity`)
 
 To accurately reflect municipal operations in Tehran, generic activities are specialized into four distinct domain pillars (alongside OSM `Changeset` activities):
@@ -147,7 +146,7 @@ To support building-level permitting, commercial unit tracking, and civic facili
 | **`tlgd:BuildingStorey`** | **طبقه ساختمان** | `building:levels=*`, `level=*` | Discrete vertical slice (`tlgd:storeyNumber`); enables floor-level inspection & fire/safety records. | 
 | **`tlgd:ShopUnit`** | **واحد تجاری / مغازه** | `shop=*`, `addr:unit=*`, `level=*` | Retail/service occupancy inside a building or storey; supports business licensing & facade audits. | 
 | **`tlgd:ParkParcel`** | **بوستان / فضای سبز** | `leisure=park`, `landuse=meadow` | Green space parcels with irrigation zones, benches, and maintenance contracts. | 
-| **`tlgd:PublicServiceFacility`** | **مرکز خدمات عمومی** | `amenity=*` (civic/utility services), `office=government` | Superclass for municipal/public service points (clinics, libraries, 137/service centers). | 
+| **`tlgd:PublicServiceFacility`** | **مرکز خدمات publiques** | `amenity=*` (civic/utility services), `office=government` | Superclass for municipal/public service points (clinics, libraries, 137/service centers). | 
 | **`tlgd:GasStation`** | **جایگاه سوخت** | `amenity=fuel` (`fuel:octane_95=*`, `fuel:cng=*`) | Fueling stations; tracks safety inspections, dispenser counts, and environmental compliance. | 
 | **`tlgd:Mosque`** | **مسجد** | `amenity=place_of_worship` + `religion=muslim` | Religious/community hubs; supports crowd/event logistics, courtyard maintenance, and accessibility checks. | 
 
@@ -199,9 +198,9 @@ In OWL/RDFS, an **`ObjectProperty`** defines how entities relate to one another.
 | `tlgd:hasPart` / `tlgd:isPartOf` | `tlgd:Building` | `tlgd:Storey` | شامل / بخشی از | Models vertical building structure (`Building` → `Storey` → `Shop` / unit). |
 | `tlgd:correspondsToOsm` | `tlgd:MunicipalAsset` | `tlgd:OsmPrimitiveRevision` | متناظر با نسخه OSM | Links an internal municipal asset to the exact OSM revision (`vN`) it was reconciled against. |
 | `tlgd:affectsAsset` | `tlgd:CitizenReport` | `tlgd:MunicipalAsset` | مؤثر بر دارایی | Connects incoming 137 citizen complaints directly to the physical asset record. |
-| `tlgd:hasEvidence` | `prov:Entity` or `prov:Activity` | `tlgd:DocumentEvidence` | دارای مستند/مدرک | Attaches IIIF-backed photos, PDFs, drawings, or videos to reports, assets, or repair activities. |
+| `tlgd:hasEvidence` | `prov:Entity` or `prov:Activity` | `tlgd:DocumentEvidence` | دارای مدرک/مدرک | Attaches IIIF-backed photos, PDFs, drawings, or videos to reports, assets, or repair activities. |
 | `tlgd:executesTask` | `tlgd:ConstructionActivity` | `tlgd:MaintenanceTask` | اجرای دستور کار | Links field execution (`عملیات عمرانی`) to the authorized maintenance work order. |
-| `tlgd:evaluatedBy` | `tlgd:MunicipalAsset` | `tlgd:ObservationActivity` | ارزیابی‌شده توسط | Tracks inspection lineage (`عملیات نظارت`) and condition assessments. |
+| `tlgd:evaluatedBy` | `tlgd:MunicipalAsset` | `tlgd:ObservationActivity` | ارزیابی‌شده توسط | Tracks inspection lineage (`عملیات_norman`) and condition assessments. |
 
 ```turtle
 tlgd:inAdminBoundary
@@ -224,7 +223,7 @@ tlgd:hasEvidence
 
 ### Administrative & Operational Hierarchy (`admin_level` Alignment)
 
-OpenStreetMap uses the `admin_level` tag (`boundary=administrative`) to nest geographic jurisdictions. In Tehran Municipality, mapping `admin_level` explicitly into `tlgd:AdminBoundary` subclasses bridges global OSM harvesting with local operational accountability (**منطقه، ناحیه، محله**):
+OpenStreetMap uses the `admin_level` tag (`boundary=administrative`) to nest geographic jurisdictions. In Tehran Municipality, mapping `admin_level` explicitly into `tlgd:AdminBoundary` subclasses bridges global OSM harvesting with local operational accountability (**منطقه، ناحية، محله**):
 
 | Operational Tier | Persian Term | `tlgd:` Class | Typical OSM `admin_level` | Municipal Role |
 | :--- | :--- | :--- | :--- | :--- |
@@ -239,12 +238,13 @@ OpenStreetMap uses the `admin_level` tag (`boundary=administrative`) to nest geo
 
 Because `tehran-urban-services` is built as an **OWL-compliant Knowledge Graph** rather than a flat relational schema, your platform gains automated inference and consistency checking:
 
-* **Class Hierarchy Inference (RDFS/OWL `subClassOf`):** Querying for `tlgd:MunicipalAsset` automatically returns `StormDrain`, `StreetLight`, `Bridge`, `Crosswalk`, and `ParkParcel`. Querying `tlgd:UrbanActivity` automatically rolls up `عملیات عمرانی`, `عملیات نظارت`, `پژوهش عملیات`, and `عملیات آمار و گزارش`.
+* **Class Hierarchy Inference (RDFS/OWL `subClassOf`):** Querying for `tlgd:MunicipalAsset` automatically returns `StormDrain`, `StreetLight`, `Bridge`, `Crosswalk`, and `ParkParcel`. Querying `tlgd:UrbanActivity` automatically rolls up `عملیات_orderani`, `عملیات_norman`, `پژوهش_ops`, and `عملیات_norman_norman`.
 * **Domain & Range Type Inference:** If a collector emits `tres:item-99 tlgd:hasStorey tres:floor-3`, the reasoner infers `tres:item-99 a tlgd:Building` and `tres:floor-3 a tlgd:Storey` even if the source CSV omitted explicit type tags.
 * **Transitive Spatial Containment (`owl:TransitiveProperty`):** Declaring `tlgd:isPartOf` (or `geo:sfWithin`) as transitive lets the graph infer that a `StormDrain` inside a **محله** (`Neighborhood`) which is inside a **ناحیه** (`SubDistrict`) inside **منطقه ۲۰** (`MunicipalityDistrict`) belongs to District 20 without redundant foreign keys.
 * **Inverse & Equivalence Relations (`owl:inverseOf`, `owl:sameAs`):** Linking `tlgd:hasEvidence` ↔ `tlgd:isEvidenceFor` enables bidirectional traversal between field photos/IIIF manifests and assets, while high-confidence reconciliation matches unify duplicate identifiers.
 * **Rule-Based / SHACL QA Checks:** Beyond OWL reasoning, **SHACL shapes** validate operational rules—such as flagging a `MaintenanceTask` missing `tlgd:slaDueAt`, an `OsmPrimitiveRevision` missing `tlgd:version`, or a `ReconciliationLink` whose confidence falls outside `[0.0, 1.0]`.
 
+---
 ## 4. System Architecture: Modular State-Machine ETL Pipeline
 
 The platform orchestrates multi-source harvesting, semantic enrichment, reconciliation, and visualization as a deterministic, fault-tolerant state machine:
@@ -324,7 +324,7 @@ flowchart LR
   end
 
   subgraph DS2["Dataset B: Private Municipal Graph"]
-    MUN["137 Reports, Asset Registers,<br/>IIIF Evidence, Work Orders"] --> H2["mungraph:assets<br/>mungraph:activities<br/>mungraph:evidence"]
+    MUN["137 Reports, Asset Registers,<br/>IIIF Evidence, Work Orders"] --> H2["graph:municipal/assets<br/>graph:municipal/activities<br/>graph:municipal/evidence"]
   end
 
   H1 --> RECON["Enrichment & Reconciliation Module<br/>(Spatial + Semantic Matching + Conflict Queue)"]
@@ -338,7 +338,9 @@ flowchart LR
 ```
 
 * **Dataset A (Public OSM-Synced Dataset):** Continuously updated via Osmosis/minutely `.osc` diffs into `osmgraph:history` and `osmgraph:current`. It remains ODbL-clean and can be exported, audited, or re-synced without exposing internal municipal data.
+
 * **Dataset B (Private Domain Dataset):** Houses sensitive or authoritative municipal records—asset condition scores, contractor assignments, citizen reports (`137`), IIIF-linked inspection photos, and internal **ناحیه / محله** boundaries.
+
 * **Materialized Views (Integration Layer):** Scheduled or event-driven SPARQL/SQL jobs join Dataset A and Dataset B through `tlgd:ReconciliationLink` edges to emit denormalized, query-optimized **materialized views** (e.g., GeoJSON/MVT map layers, SLA breach tables, District 1–22 rollups) for fast dashboards and executive reporting—with zero risk of mutating either source graph.
 
 ![IIIF](/img/slide9.jpg)
@@ -355,7 +357,7 @@ In traditional GIS pipelines, tag-translation rules are buried inside procedural
 
 4. **Administrative Boundary Scoping:** Distinguishes `tlgd:MunicipalityDistrict` from `tlgd:Neighborhood` using `boundary=administrative` and `admin_level` tags.
 
-Because OSM is volunteer-edited, raw tags can drift, conflict, or reflect mapper conventions rather than municipal standards. In your pipeline, **`osm-tags-to-tlgd.yaml`** is owned by the **OSM Enrichment & Tag-Mapping Engine** (sitting between the OSM harvester/diff parser and the Reconciliation & Materialized View layers—and also referenced by the unstructured NLP/collector normalizer for Persian `alt_labels_fa` matching).
+Because OSM is volunteer-edited, raw tags can drift, conflict, or reflect mapper conventions rather than municipal standards. In your pipeline, **`osm-tags-to-tlgd.yaml`** is owned by the **OSM Enrichment & Tag-Mapping Engine** (sitting between the OSM harvester/diff parser and the Reconciliation & Materialized View layers—and also referenced by the unstructured NLP/collector normalizer for Persian `alt_labels_fa` mapping).
 
 ![Layerd](/img/slide6.jpg)
 
@@ -375,13 +377,12 @@ Because OSM is volunteer-edited, raw tags can drift, conflict, or reflect mapper
 4. **RDF / PROV-O quad emission:** Attach `rdf:type tlgd:<Class>`, `lgdo:` alignment triples, and bilingual labels to the immutable revision entity (`osmgraph:history`), stamped with `changeset`, `uid`, `timestamp`, and mapping/ruleset provenance.
 5. **Delta & current-graph sync:** Feed the typed quads into `osmgraph:changeset/<id>` and run the `DELETE`/`INSERT` update on `osmgraph:current` (preserving tombstones on `<delete>`).
 6. **Reconciliation & conflict routing (VGI trust boundary):** Because any valid OSM user can edit features, the **Reconciliation Module** compares the newly typed OSM entity against Dataset B (private municipal records) using spatial proximity, IDs, and Persian/English names:
-* High-confidence agreement → link via `tlgd:ReconciliationLink` / `owl:sameAs` (where policy allows).
-* Disagreement, vandalism, or tag drift → emit a `tlgd:ConflictRecord` to the steward review queue instead of overwriting municipal data.
-
+   * High-confidence agreement → link via `tlgd:ReconciliationLink` / `owl:sameAs` (where policy allows).
+   * Disagreement, vandalism, or tag drift → emit a `tlgd:ConflictRecord` to the steward review queue instead of overwriting municipal data.
 
 7. **Materialized views & reporting:** Only reconciled/approved read models feed the map tiles, SLA trackers, and executive dashboards, while raw OSM graphs stay isolated under ODbL.
 
-
+---
 ## 5. How to Extend the Ontology
 
 The ontology is designed to be modular and extensible by municipal departments, researchers, or contributors without breaking core compatibility:
@@ -410,24 +411,240 @@ The ontology is designed to be modular and extensible by municipal departments, 
 
    * Whenever a new asset or activity generates field media, mint a `tlgd:DocumentEvidence` entity linking `prov:wasGeneratedBy` to the activity and `tlgd:hasIIIFManifest` to the hosted IIIF manifest URL.
 
-## 6. Repository Structure
+---
+# Controlled Vocabulary & Faceted Thesaurus Strategy
 
-```text
-tehran-urban-services/
-├── README.md                          # Unified executive overview, ontology hierarchy & architecture
-├── ontology/
-│   └── tlgd-core.ttl                  # Core OWL ontology with @en / @fa labels
-├── mappings/
-│   └── osm-tags-to-tlgd.yaml          # Declarative tag-to-class, geometry, & NLP synonym rules
-├── pipeline/
-│   └── apply_current_delta.sparql     # SPARQL 1.1 Update for live vs. history reconciliation
-└── examples/
-    ├── osm-prov-mapping.ttl           # Node, way, relation, and changeset PROV-O example
-    ├── sample-diff.osc                # Sample OSM minutely diff XML
-    ├── sample-deltas.trig             # Named-graph quad delta output
-    └── tehran-asset-sample.ttl        # Storm drain, 137 citizen report, & work-order sample
+**For the Tehran Urban Services Ontology (`tlgd:`) & Semantic ETL Pipeline**
+
+---
+## 1. Executive Recommendation
+
+**Adopt a Faceted, AAT-Inspired SKOS Thesaurus (or SKOS-XL) *bridged* to the `tlgd:` OWL Ontology—not a monolithic, standalone vocabulary.**
+
+Stakeholders' request for a **thesaurus** is sound for data reconciliation, bilingual NLP tagging, and executive readability. At the same time, your concerns about **facets** and **completeness** highlight the two most common failure modes in municipal vocabulary projects. For a multi-connector ETL pipeline like `tehran-urban-services`—which already relies on OWL classes, `PROV-O` provenance, `GeoSPARQL` boundaries, and `OSM` tag mappings—positioning the thesaurus as the **lexical & reconciliation layer** while keeping structural constraints, geometry contracts, and reasoning in `tlgd:` and SHACL gives you the best of both worlds.
+
+### Role Separation: Thesaurus vs. OWL Ontology
+
+| Role in the Pipeline | Faceted Thesaurus (SKOS / SKOS-XL) | OWL Ontology (`tlgd:`) | Best Fit |
+| :--- | :--- | :--- | :--- |
+| **Synonym & colloquial normalization** (e.g., `نهر`, `جوب`, `کانیوو`; *137* free-text tagging) | Strong (`altLabel`, `hiddenLabel`, `@fa`/`@en`) | Weak (not built for lexical variants) | **Thesaurus** |
+| **Connector reconciliation & cross-walking** (OSM tags, legacy registers, contractor CSVs) | Strong (`exactMatch`, `closeMatch`, `broadMatch`) | Strong for structural alignment | **Thesaurus + Mappings** |
+| **Type inference, spatial containment & SHACL QA** (`hasStorey`, `inAdminBoundary`, `PROV-O`) | Weak (`BT`/`NT` is not strict `rdfs:subClassOf`) | Strong | **Ontology (`tlgd:`)** |
+| **Ubiquitous language & stakeholder sign-off** | Human-readable, auditable (`skos:scopeNote`) | Often opaque to non-ontologists | **Thesaurus** |
+
+---
+## 2. Why the AAT Pattern Solves the "Ubiquitous Language" Problem
+
+When municipal departments lack a unified vocabulary, the same Persian term frequently shifts meaning by context:
+
+* **`قنات` / `نهر` / `جوب`** may refer to a heritage hydraulic structure (`QanatSegment`), a surface drainage channel (`StormDrain`), or a *137* citizen-complaint topic.
+* **`پل` / `تقاطع`** may mean a structural bridge (`BridgeStructure`), a roadway corridor (`RoadwaySegment`), or a traffic-control node (`JunctionNode`).
+
+Adapting the **Getty Art & Architecture Thesaurus (AAT)** pattern inside SKOS addresses this directly:
+
+* **Polyhierarchy is native:** Concepts can declare multiple `skos:broader` parents (e.g., *QanatSegment* under both *Drainage & Hydraulic Assets* and *Heritage Structures*) without creating brittle `owl:equivalentClass` tangles.
+* **Preferred vs. colloquial labels are explicit:**
+  * `skos:prefLabel` (`@fa` / `@en`) defines the canonical municipal term.
+  * `skos:altLabel` captures accepted departmental synonyms.
+  * `skos:hiddenLabel` stores typos, legacy codes, and *137* slang for NLP/search recall without cluttering UI dropdowns.
+* **Scope notes (`skos:scopeNote`) act as the organizational contract:** They tell engineers, GIS analysts, and *137* operators *when* to use a term and *when not to*.
+
+---
+## 3. Orthogonal Facet Architecture
+
+Rather than nesting *what* an asset is, *what happened to it*, and *what condition it is in* inside a single tree, separate them into orthogonal `skos:ConceptScheme` facets and **post-coordinate** them during ETL reconciliation:
+
+1. **Facet: Objects / Assets (`facet:objects`)** — *What it is*
+   * *Drainage & Hydraulic Assets:* `StormDrain` (`شبکه دفع آب‌های سطحی` / `جوب`, `نهر`, `کانیوو`), `ManholeCover` (`دریچه منهول` / `آدم‌رو`), `QanatSegment` (`بخش قنات`)
+   * *Heritage & Historic Structures:* `QanatSegment` *(polyhierarchical link)*
+2. **Facet: Activities / Processes (`facet:activities`)** — *Aligned with `tlgd:` operational pillars*
+   * `ConstructionActivity` (`عملیات_orderani`)
+   * `ObservationActivity` (`عملیات_norman`)
+   * `ResearchActivity` (`پژوهش_ops`)
+   * `ReportingActivity` (`عملیات_norman_norman`)
+3. **Facet: Materials & Attributes (`facet:materials-attributes`)** — *Modifiers, not separate asset trees*
+   * `cast-iron`, `concrete`, `masonry`, `solar-powered`, `grade-separated`
+4. **Facet: Conditions & States (`facet:conditions`)** — *Transient status (kept out of static asset types)*
+   * `clogged`, `flooded`, `damaged`, `under-repair`, `verified`
+5. **Facet: Evidence & Channels (`facet:evidence-channels`)** — *Signal provenance*
+   * `137-report`, `scada-telemetry`, `osm-changeset`, `iiif-photo`, `cad-plan`
+
+> **Spatial Scope Rule:** Keep `AdminBoundary` tiers (Districts 1–22 / `منطقه`, `ناحیه`, `محله`) and exact polygons inside **`GeoSPARQL` / named graphs** rather than duplicating administrative hierarchies inside the thesaurus.
+
+---
+## 4. Avoiding the "Comprehensive Trap"
+
+"Comprehensive" is a long-term governance outcome, not a Day-1 delivery requirement.
+
+* **Tier-1 Core first:** Ship the initial thesaurus covering high-volume, high-risk reconciliation surfaces (aligned with the repository pilot: street lighting, storm drains/qanats, crosswalks, and *137* intake categories).
+* **Explicit non-goals:** Keep instance IDs, parcel/CAD numbers, exact `admin_level` polygons, and SLA thresholds out of the concept scheme. Reference them by URI/ID.
+* **Governed growth:** Allow ETL collectors to propose new colloquial Persian terms into a staging queue without blocking ingestion.
+
+---
+## 5. Starter SKOS Turtle (`thesaurus/tlgd-thesaurus-starter.ttl`)
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix tlgd: <https://w3id.org/tehran/tlgd#> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+
+th:SchemeObjects a skos:ConceptScheme ;
+  dct:title "Tehran Urban Services Thesaurus — Objects & Assets"@en ,
+            "اصطلاح‌نامه خدمات شهری تهران — دارایی‌ها و سازه‌ها"@fa .
+
+th:DrainageAssets a skos:Concept ;
+  skos:inScheme th:SchemeObjects ;
+  skos:topConceptOf th:SchemeObjects ;
+  skos:prefLabel "Drainage & Hydraulic Assets"@en , "تأسیسات زهکشی و هیدرولیک"@fa .
+
+th:HeritageAssets a skos:Concept ;
+  skos:inScheme th:SchemeObjects ;
+  skos:topConceptOf th:SchemeObjects ;
+  skos:prefLabel "Heritage & Historic Structures"@en , "سازه‌های تاریخی و میراثی"@fa .
+
+th:StormDrain a skos:Concept ;
+  skos:inScheme th:SchemeObjects ;
+  skos:broader th:DrainageAssets ;
+  skos:prefLabel "Storm Drain"@en , "شبکه دفع آب‌های سطحی"@fa ;
+  skos:altLabel "جوب"@fa , "نهر"@fa , "کانیوو"@fa ;
+  skos:scopeNote "Use for municipal surface/stormwater conveyance. For citizen waterlogging complaints, pair with Condition and Channel facets during reconciliation."@en ;
+  skos:exactMatch tlgd:StormDrain .
+
+th:QanatSegment a skos:Concept ;
+  skos:inScheme th:SchemeObjects ;
+  skos:broader th:DrainageAssets , th:HeritageAssets ; # Polyhierarchy
+  skos:prefLabel "Qanat Segment"@en , "بخش قنات"@fa ;
+  skos:altLabel "قنات"@fa , "مظهر قنات"@fa ;
+  skos:exactMatch tlgd:QanatSegment .
 ```
 
+---
+## 6. Pipeline Integration & Candidate-Term Governance
+
+To keep connectors from polluting the ubiquitous language while still capturing real field jargon:
+
+1. **Emit candidates with provenance:** Connectors (*137* NLP, contractor CSVs, OSM mappers) emit `(raw_phrase, source_connector, count, sample_uri)` into a quarantine/review graph.
+2. **Deterministic matching first:** Auto-tag using governed `prefLabel`, `altLabel`, and `hiddenLabel` lookups; route uncertain fuzzy matches to `graph:conflicts` as `tlgd:ConflictRecord` / `ReconciliationLink` entries.
+3. **Three-way steward decision:**
+   * **Merge** as `skos:altLabel` or `skos:hiddenLabel` if the meaning matches an existing concept.
+   * **Disambiguate** via `skos:scopeNote` if two departments overload the same word.
+   * **Mint** a new `skos:Concept` (and optional `tlgd:` subclass) only after cross-department sign-off.
+4. **Single source of truth for `mappings/osm-tags-to-tlgd.yaml`:** Generate or validate `alt_labels_fa` from the SKOS thesaurus in CI so the OSM Tag-Mapping Engine, unstructured NLP collector, and stakeholder thesaurus never drift apart.
+
+---
+## Controlled Vocabulary & Faceted Thesaurus (`th:` ↔ `tlgd:`)
+
+To establish a **ubiquitous language** across Tehran Municipality departments without slowing down ETL ingestion, the platform uses an **AAT-inspired, faceted SKOS thesaurus** as its lexical and reconciliation layer—bridging colloquial Persian reports, OSM volunteer tags, and the formal `tlgd:` OWL ontology.
+
+---
+### 1. Lifecycle: From Expert-Defined Facets to Organic Pipeline Growth
+
+Rather than trying to build a "complete" taxonomy upfront, the controlled vocabulary follows a **seed-and-grow loop**:
+
+1. **Seed via Domain Expert Facet Workshops (Top-Down)**
+   Engineers, GIS analysts, and *137* supervisors define a minimal set of orthogonal **facets** (`Objects/Assets`, `Activities`, `Materials/Attributes`, `Conditions/States`, `Evidence/Channels`) and agree on canonical bilingual terms (`skos:prefLabel` `@en`/`@fa`) plus `skos:scopeNote` definitions. Administrative boundaries (`District 1–22`, `ناحیه`, `محله`) remain in `GeoSPARQL` rather than being duplicated in the thesaurus.
+
+2. **Organic Discovery from Unstructured Pipeline Data (Bottom-Up)**
+   When the **Unstructured & IIIF Media Collector** or **Tag-Mapping Engine** encounters an unrecognized Persian phrase, slang term, or new OSM tag in *137* citizen complaints, contractor CSVs, or field notes, it does **not** drop the record or auto-mutate the ontology. Instead, it emits a candidate term `(raw_phrase, source_connector, frequency, sample_uri)` into the `graph:conflicts` / steward review queue.
+
+3. **Steward Triage (Human-in-the-Loop)**
+   Domain experts periodically review high-frequency candidates and take one of three actions:
+   * **Map as synonym / hidden variant:** Add the phrase as `skos:altLabel` (valid organizational synonym) or `skos:hiddenLabel` (typo, legacy code, or colloquial phrasing for NLP recall).
+   * **Disambiguate:** Split overloaded words across facets and document boundaries in `skos:scopeNote`.
+   * **Promote to a new concept:** Mint a new `skos:Concept` (supporting polyhierarchy via multiple `skos:broader` links) and, if structural rules or geometry contracts apply, bridge it to a `tlgd:` OWL class via `skos:exactMatch` or `skos:closeMatch`.
+
+---
+### 2. Two Synchronized Representations of the Vocabulary
+
+The same controlled vocabulary is maintained in **two complementary views** so both semantic machines and human stakeholders work from a single source of truth:
+
+#### A. Full Semantic Representation (SKOS + RDFS + Mappings) — *For Machines, ETL & Reasoning*
+
+The authoritative source (`thesaurus/tlgd-thesaurus.ttl`) captures rich RDF/SKOS predicates: `skos:inScheme`, `skos:broader` / `skos:narrower` (including polyhierarchy), `skos:prefLabel`, `skos:altLabel`, `skos:hiddenLabel`, `skos:scopeNote`, `rdfs:label`, and cross-walk predicates (`skos:exactMatch`, `skos:closeMatch`) linking concepts to `tlgd:` OWL classes.
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix tlgd: <https://w3id.org/tehran/tlgd#> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+
+th:SchemeObjects a skos:ConceptScheme ;
+  dct:title "Tehran Urban Services Thesaurus — Objects & Assets"@en ,
+            "اصطلاح‌نامه خدمات شهری تهران — دارایی‌ها و سازه‌ها"@fa .
+
+th:DrainageAssets a skos:Concept ;
+  skos:inScheme th:SchemeObjects ;
+  skos:topConceptOf th:SchemeObjects ;
+  skos:prefLabel "Drainage & Hydraulic Assets"@en , "تأسیسات زهکشی و هیدرولیک"@fa ;
+  rdfs:label "Drainage & Hydraulic Assets"@en , "تأسیسات زهکشی و هیدرولیک"@fa .
+
+th:HeritageAssets a skos:Concept ;
+  skos:inScheme th:SchemeObjects ;
+  skos:topConceptOf th:SchemeObjects ;
+  skos:prefLabel "Heritage & Historic Structures"@en , "سازه‌های تاریخی و میراثی"@fa ;
+  rdfs:label "Heritage & Historic Structures"@en , "سازه‌های تاریخی و میراثی"@fa .
+
+th:StormDrain a skos:Concept ;
+  skos:inScheme th:SchemeObjects ;
+  skos:broader th:DrainageAssets ;
+  skos:prefLabel "Storm Drain"@en , "شبکه دفع آب‌های سطحی"@fa ;
+  skos:altLabel "جوب"@fa , "نهر"@fa , "کانیوو"@fa ;
+  skos:hiddenLabel "جوی آب"@fa ;
+  skos:scopeNote "Municipal surface/stormwater conveyance. Pair with Condition and Channel facets when tagging 137 waterlogging complaints."@en ;
+  skos:closeMatch tlgd:StormDrain .
+
+th:QanatSegment a skos:Concept ;
+  skos:inScheme th:SchemeObjects ;
+  skos:broader th:DrainageAssets , th:HeritageAssets ; # Polyhierarchy
+  skos:prefLabel "Qanat Segment"@en , "بخش قنات"@fa ;
+  skos:altLabel "قنات"@fa , "مظهر قنات"@fa ;
+  skos:exactMatch tlgd:QanatSegment .
+```
+
+#### B. Hierarchical Tree Representation — *For Domain Experts, UI Dropdowns & Governance*
+
+A flattened, human-readable outline generated from the SKOS graph so managers, GIS stewards, and *137* operators can review facet structure, spot missing terms, and approve polyhierarchical placements without reading Turtle syntax:
+
+```text
+Tehran Urban Services Thesaurus (Hierarchical View)
+├── [Facet] Objects & Assets (th:SchemeObjects)
+│   ├── Drainage & Hydraulic Assets
+│   │   ├── Storm Drain [pref: شبکه دفع آب‌های سطحی | alt: جوب, نهر, کانیوو]
+│   │   ├── Manhole Cover [pref: دریچه منهول | alt: آدم‌رو]
+│   │   └── Qanat Segment [pref: بخش قنات | alt: قنات, مظهر قنات] ↗ also under Heritage
+│   └── Heritage & Historic Structures
+│       └── Qanat Segment [↗ polyhierarchical link]
+├── [Facet] Activities & Processes (th:SchemeActivities)
+│   ├── Construction Activity (عملیات_orderani)
+│   ├── Observation Activity (عملیات_norman)
+│   ├── Research Activity (پژ�_ops)
+│   └── Reporting Activity (عملیات_norman_norman)
+└── [Facet] Conditions & States (th:SchemeConditions)
+    ├── Clogged (مسدود / گرفته)
+    ├── Damaged (آسیب‌دیده)
+    └── Under Repair (در حال مرمت)
+```
+---
+### 3. Role & Usage of the Controlled Vocabulary in the ETL Pipeline
+
+Inside the state-machine pipeline (`HARVEST → ENRICH & LIFT → RECONCILE & INTEGRATE → MATERIALIZE`), the controlled vocabulary serves three concrete operational roles:
+
+1. **Persian NLP Normalization for Unstructured Intake (*137* Reports)**
+   The unstructured collector matches free-text citizen complaints against `skos:altLabel` and `skos:hiddenLabel` (synced into `mappings/osm-tags-to-tlgd.yaml` as `alt_labels_fa`) to attach canonical asset and condition concepts:
+   * *Input (*137* free text):* `"گرفتگی جوب و جمع شدن آب در خیابان..."`
+   * *Tagged facets:* `Object = th:StormDrain` + `Condition = th:Clogged` + `Channel = th:137Report`
+   * *Result:* The complaint is linked directly to physical `tlgd:StormDrain` features in the target district without requiring citizens to know technical engineering terms.
+
+2. **Cross-Connector Reconciliation & Conflict Routing**
+   When **Dataset A (Public OSM)** and **Dataset B (Private Municipal)** describe the same physical feature differently, the Reconciliation Module uses `skos:exactMatch` / `skos:closeMatch` alongside spatial proximity to compute confidence:
+   * *Example:* An OSM way tagged `man_made=qanat` is lifted to `tlgd:QanatSegment` (`th:QanatSegment` via `skos:exactMatch`). A municipal heritage register lists it under `تأسیسات تاریخی / قنات`. Because both resolve to `th:QanatSegment` despite living in different department trees (`DrainageAssets` vs. `HeritageAssets`), the pipeline emits a high-confidence `tlgd:ReconciliationLink` instead of a duplicate asset.
+
+3. **Cross-Department Rollups & Executive KPIs**
+   In **Materialized Views**, analysts can query by broader concept (`th:DrainageAssets`) to aggregate *137* complaints, work orders, and inspection photos across `StormDrain`, `ManholeCover`, and `QanatSegment` simultaneously—providing consistent counts for District 1–22 dashboards while keeping underlying source graphs isolated.
+
+---
 ## 7. Data Governance & Licensing Isolation
 
 To ensure legal compliance and operational safety for Tehran Municipality:
@@ -438,20 +655,261 @@ To ensure legal compliance and operational safety for Tehran Municipality:
 
 * **Controlled Integration:** Only explicitly reconciled outputs and aggregated monitoring KPIs are materialized to public or executive dashboards.
 
+---
 ## 8. Roadmap & Next Steps
 
 * [x] Bilingual core OWL scaffolding (`ontology/tlgd-core.ttl`)
-
 * [x] Declarative YAML mapping with Persian NLP synonyms (`mappings/osm-tags-to-tlgd.yaml`)
-
 * [x] Named-graph PROV-O delta examples & SPARQL reconciliation update
-
 * [ ] Add Gemini Notebook executive slides & architecture infographic (`assets/`)
-
 * [ ] Implement streaming Python `.osc` → TriG emitter (`pipeline/osc_to_trig.py`)
-
 * [ ] Add IIIF Presentation API 3.0 manifest template for field photos & engineering plans
-
 * [ ] Add SHACL validation shapes (`pyshacl`) & GitHub Actions CI checks
-
 * [ ] Launch pilot in 1–2 Tehran districts covering street lighting, storm drains, and crosswalks
+
+---
+# End-to-End NER Example: Persian *137* Report & Vocabulary Growth
+
+This walkthrough demonstrates how the **NER & Candidate Extraction** stage processes a realistic, noisy Persian citizen complaint (*137* report) inside `tehran-urban-services`—grounding known concepts in the **SKOS Controlled Vocabulary (`th:`)**, bridging them to the **`tlgd:` OWL Ontology**, and routing unrecognized municipal jargon to the **steward review queue**.
+
+---
+## 1. Raw Input (*137* Unstructured Report)
+
+> **Report ID:** `137-1405-091288`  
+> **Source Graph:** `graph:municipal/137-intake`  
+> **Raw Persian Text:**  
+> «با سلام، در منطقه ۶، تقاطع خیابان ولیعصر و کوچه بهار، **جوب** جلوی **دریچه منهول** کاملاً **گرفته** و آب باران جمع شده. همچنین یکی از **گل‌میخ‌های عابر پیاده** کنده شده و شب‌ها **چراغ پایه بلند** سر کوچه خاموشه. لطفاً برای **لایروبی** و **تعمیر** اقدام کنید。*
+
+*English Translation (for reference):*  
+"Hello, in District 6, at the intersection of Valiasr St. and Bahar Alley, the **storm drain gutter** in front of the **manhole cover** is completely **clogged** and rainwater has pooled. Also, one of the **pedestrian road studs (cat's eyes)** has come loose and the **high-mast street light** at the corner is off at night. Please take action for **dredging/desilting** and **repair**."
+
+---
+## 2. Step-by-Step NER Processing (Hybrid Cascade)
+
+### Step A: Fast Dictionary / Gazetteer Match (Using `th:` SKOS & `alt_labels_fa`)
+
+Known terms from `thesaurus/tlgd-thesaurus.ttl` (synced with `mappings/osm-tags-to-tlgd.yaml`) are matched deterministically with zero LLM cost:
+
+| Surface Span | Facet | Matched `th:` Concept | Match Basis | Confidence |
+| :--- | :--- | :--- | :--- | :--- |
+| `جوب` | `Object / Asset` | `th:StormDrain` | `skos:altLabel` | `1.00` |
+| `دریچه منهول` | `Object / Asset` | `th:ManholeCover` | `skos:prefLabel` | `1.00` |
+| `گرفته` | `Condition / State` | `th:Clogged` | `skos:altLabel` | `0.95` |
+| `تعمیر` | `Activity` | `th:ConstructionActivity` | `skos:altLabel` | `0.90` |
+| `منطقه ۶` | `Spatial Cue` | *(Resolved via `GeoSPARQL`)* | `admin_level` / District 6 | `1.00` |
+
+### Step B: LangChain Structured Extraction (On Unmatched / Ambiguous Spans)
+
+The LLM extractor receives the remaining unmatched text along with the top-$k$ retrieved SKOS candidates and returns structured JSON/Pydantic output:
+
+```json
+{
+  "report_id": "137-1405-091288",
+  "cv_version": "th-v0.4.2",
+  "mentions": [
+    {
+      "surface": "گل‌میخ‌های عابر پیاده",
+      "facet": "object",
+      "candidate_th_uri": null,
+      "is_new_term": true,
+      "confidence": 0.91,
+      "note": "Colloquial term for raised pedestrian crosswalk studs / road markers; no exact SKOS concept yet."
+    },
+    {
+      "surface": "چراغ پایه بلند",
+      "facet": "object",
+      "candidate_th_uri": "th:StreetLight",
+      "is_new_term": true,
+      "confidence": 0.88,
+      "note": "Matches broader th:StreetLight, but specifies high-mast / tall-pole lighting variant."
+    },
+    {
+      "surface": "لایروبی",
+      "facet": "activity",
+      "candidate_th_uri": null,
+      "is_new_term": true,
+      "confidence": 0.94,
+      "note": "Specific drainage maintenance activity (desilting/dredging)."
+    },
+    {
+      "surface": "خاموشه",
+      "facet": "condition",
+      "candidate_th_uri": "th:Damaged",
+      "is_new_term": false,
+      "confidence": 0.82,
+      "note": "Colloquial 'is turned off / out of service' mapped to broader condition."
+    }
+  ]
+}
+```
+
+---
+## 3. Deterministic Ontology Bridge & Provenance Output
+
+Outside the LLM, the pipeline resolves known `th:` concepts through **`mappings/thesaurus-to-tlgd.ttl`** and emits auditable quads without polluting `tlgd-core.ttl`:
+
+```turtle
+@prefix tlgd: <https://w3id.org/tehran/tlgd#> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix mun:  <https://w3id.org/tehran/municipal/> .
+
+mun:report-137-1405-091288 a tlgd:CitizenReport , prov:Entity ;
+  tlgd:inAdminBoundary mun:District-06 ;
+  tlgd:mentionsConcept th:StormDrain , th:ManholeCover , th:Clogged , th:StreetLight ;
+  # Bridged via mappings/thesaurus-to-tlgd.ttl (not asserted by LLM directly)
+  tlgd:affectsAssetClass tlgd:StormDrain , tlgd:ManholeCover , tlgd:StreetLight ;
+  prov:wasAttributedTo mun:Connector-137-NER .
+```
+---
+## 4. Candidate Terms Routed to `graph:conflicts` (Steward Review Queue)
+
+Because `is_new_term = true`, these three phrases are **never auto-added** to the ontology or thesaurus. They land in the steward queue for human triage:
+
+| Candidate Phrase | Proposed Facet | Frequency (30d) | Steward Decision (Example Outcome) |
+| :--- | :--- | :--- | :--- |
+| `لایروبی` *(Desilting / Dredging)* | `Activity` | `42` | **Mint new `skos:Concept`:** `th:DrainageDesilting` with `skos:broader th:MaintenanceActivity`. |
+| `چراغ پایه بلند` *(High-Mast Street Light)* | `Object / Asset` | `19` | **Merge as `skos:altLabel`** on `th:StreetLight` *or* mint `th:HighMastStreetLight` if asset owners track separate SLAs. |
+| `گل‌میخ‌های عابر پیاده` *(Crosswalk Studs)* | `Object / Asset` | `7` | **Add as `skos:altLabel` / `skos:narrower`** under `th:Crosswalk` (bridged to `tlgd:Crosswalk` via `mappings/thesaurus-to-tlgd.ttl`). |
+
+---
+## 5. How This Improves the Pipeline Over Time
+
+Once a domain steward approves `لایروبی` and `چراغ پایه بلند` in `thesaurus/tlgd-thesaurus.ttl` (and CI verifies alignment via `scripts/check_vocab_drift.py`), **future *137* reports automatically match them in Step A (fast dictionary layer)**—steadily reducing LLM cost, improving recall on Tehran's colloquial Persian vocabulary, and building a true organization-wide ubiquitous language.
+
+---
+## 7. Data Governance & Licensing Isolation
+
+To ensure legal compliance and operational safety for Tehran Municipality:
+
+* **Public / ODbL Zone:** `osmgraph:history`, `osmgraph:current`, and `osmgraph:changeset/*` hold OSM-derived triples.
+
+* **Private / Municipal Zone:** `graph:municipal/*` holds internal asset registers, *137* complaints, contractor SLAs, IIIF evidence links, and inspection logs.
+
+* **Controlled Integration:** Only explicitly reconciled outputs and aggregated monitoring KPIs are materialized to public or executive dashboards.
+
+---
+## 8. Roadmap & Next Steps
+
+* [x] Bilingual core OWL scaffolding (`ontology/tlgd-core.ttl`)
+* [x] Declarative YAML mapping with Persian NLP synonyms (`mappings/osm-tags-to-tlgd.yaml`)
+* [x] Named-graph PROV-O delta examples & SPARQL reconciliation update
+* [ ] Add Gemini Notebook executive slides & architecture infographic (`assets/`)
+* [ ] Implement streaming Python `.osc` → TriG emitter (`pipeline/osc_to_trig.py`)
+* [ ] Add IIIF Presentation API 3.0 manifest template for field photos & engineering plans
+* [ ] Add SHACL validation shapes (`pyshacl`) & GitHub Actions CI checks
+* [ ] Launch pilot in 1–2 Tehran districts covering street lighting, storm drains, and crosswalks
+
+---
+# Maintaining Clean Boundaries: Controlled Vocabulary (`th:`) vs. Ontology (`tlgd:`)
+
+When a controlled vocabulary and an OWL ontology evolve inside the same municipal ETL pipeline, keeping their boundaries clean prevents department jargon from breaking automated reasoning, SHACL checks, or geometry contracts.
+
+> **Rule of Thumb:**
+> * Use the **Thesaurus (`th:`)** to decide **what people call things** and how departments talk about them.
+> * Use the **Ontology (`tlgd:`)** to decide **how the system validates, reasons over, and connects the data**.
+> * Keep the link between them isolated in **`mappings/`**.
+
+---
+## 1. The Three-Layer Stack (For `README.md` & Stakeholders)
+
+```text
+Layer 1: Lexical & Ubiquitous Language   [ thesaurus/tlgd-thesaurus.ttl ]
+          (SKOS facets, polyhierarchy, @fa/@en synonyms, 137 intake terms)
+                          │
+                          ▼  (aligned via mappings/thesaurus-to-tlgd.ttl)
+Layer 2: Structural & Reasoning Schema   [ ontology/tlgd-core.ttl ]
+          (OWL classes, GeoSPARQL, PROV-O, IIIF, SHACL contracts)
+                          │
+                          ▼  (executed via mappings/osm-tags-to-tlgd.yaml)
+Layer 3: Pipeline & Instance Graphs      [ osmgraph:* , graph:municipal/* ]
+          (Actual features, 137 records, work orders, ReconciliationLinks)
+```
+---
+## 2. Responsibility Matrix
+
+| Concern | Controlled Vocabulary (`thesaurus/tlgd-thesaurus.ttl`) | Alignment Bridge (`mappings/thesaurus-to-tlgd.ttl`) | Ontology (`ontology/tlgd-core.ttl`) |
+| :--- | :--- | :--- | :--- |
+| **Core Purpose** | Ubiquitous language, bilingual synonyms, department rollups | Decoupled crosswalk between concepts and classes | Types, geometry contracts, provenance, inference |
+| **Allowed Relations** | `skos:broader` / `narrower` (polyhierarchy OK), `skos:related`, `skos:prefLabel`, `skos:altLabel`, `skos:hiddenLabel`, `skos:scopeNote` | `skos:exactMatch`, `skos:closeMatch`, `skos:broadMatch`, `skos:narrowMatch` | `rdfs:subClassOf`, `rdfs:domain` / `range`, `owl:TransitiveProperty`, `owl:inverseOf`, SHACL |
+| **Change Cadence** | **Frequent** (weekly triage from *137* reports & CSVs) | **Moderate** (updated on class/concept refactors) | **Slow & Governed** (only when structural rules change) |
+| **Never Put Here** | Geometry rules, `PROV-O` revision graphs, SLA rules | Instance data, raw NLP slang | Colloquial slang (`جوب`, `کانیوو`), typos, legacy phrasing |
+
+---
+## 3. Dedicated Bridge File (`mappings/thesaurus-to-tlgd.ttl`)
+
+Do **not** hardcode `tlgd:` classes inside `thesaurus/tlgd-thesaurus.ttl`, and do **not** add `skos:altLabel` synonyms into `ontology/tlgd-core.ttl`. Isolate every link in a separate bridge file:
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tlgd: <https://w3id.org/tehran/tlgd#> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+
+# 1. Exact 1:1 concept-to-class mapping
+th:QanatSegment skos:exactMatch tlgd:QanatSegment .
+th:ManholeCover skos:exactMatch tlgd:ManholeCover .
+
+# 2. Close / contextual mapping (when the thesaurus term is broader or colloquial)
+th:StormDrain skos:closeMatch tlgd:StormDrain .
+
+# 3. Many-to-one mapping (specialized thesaurus concepts -> one structural OWL class)
+th:PedestrianBridge skos:broadMatch tlgd:BridgeStructure .
+th:RoadOverpass     skos:broadMatch tlgd:BridgeStructure .
+
+# 4. Activity pillar alignments (aligned with tlgd: fine-grained activities)
+th:ConstructionActivity skos:exactMatch tlgd:ConstructionActivity .
+th:ObservationActivity  skos:exactMatch tlgd:ObservationActivity .
+th:ResearchActivity     skos:exactMatch tlgd:ResearchActivity .
+th:ReportingActivity    skos:exactMatch tlgd:ReportingActivity .
+
+**Why this separation pays off:**
+* Refactoring `tlgd:BridgeStructure` does not break the thesaurus or *137* NLP tags—only `mappings/thesaurus-to-tlgd.ttl` changes.
+* Adding a second `skos:broader` heritage parent to `th:QanatSegment` never causes an OWL reasoner to infer that all drainage infrastructure is a heritage monument.
+```
+---
+## 5. Lightweight CI Check to Prevent Drift (`scripts/check_vocab_drift.py`)
+
+Run this check in GitHub Actions on every Pull Request touching `ontology/`, `thesaurus/`, or `mappings/`:
+
+1. **No dangling bridge URIs:** Every subject in `mappings/thesaurus-to-tlgd.ttl` must exist as a `skos:Concept` in `thesaurus/tlgd-thesaurus.ttl`, and every `tlgd:` object must exist as an `owl:Class` in `ontology/tlgd-core.ttl`.
+2. **YAML target validity:** Every `tlgd_class` referenced in `mappings/osm-tags-to-tlgd.yaml` must exist in `ontology/tlgd-core.ttl`.
+3. **Synonym sync check:** Warn or fail if `alt_labels_fa` in `mappings/osm-tags-to-tlgd.yaml` diverges from `skos:altLabel` / `skos:hiddenLabel` in `thesaurus/tlgd-thesaurus.ttl` for mapped concepts.
+
+```python
+from pathlib import Path
+from rdflib import Graph, Namespace, RDF, OWL
+import yaml
+
+SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
+```
+```
+---
+# End-to-End NER Example: Persian *137* Report & Vocabulary Growth
+
+This section is repeated from above for emphasis.
+
+---
+## 1. Raw Input (*137* Unstructured Report)
+
+(Repeated from section 1)
+
+---
+## 2. Step-by-Step NER Processing (Hybrid Cascade)
+
+(Repeated from section 2)
+
+---
+## 3. Deterministic Ontology Bridge & Provenance Output
+
+(Repeated from section 3)
+
+---
+## 4. Candidate Terms Routed to `graph:conflicts` (Steward Review Queue)
+
+(Repeated from section 4)
+
+---
+## 5. How This Improves the Pipeline Over Time
+
+(Repeated from section 5)
+```
