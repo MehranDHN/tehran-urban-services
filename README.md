@@ -1332,7 +1332,1013 @@ tres:indicator_green_space_per_capita a tlgd:Indicator ;
   tlgd:measurementPeriod "سالانه" .
 ```
 
-This section can be added to the README under a new heading such as **“Modeling Indicators (شاخص)”** or as a subsection of the ontology/thesaurus architecture discussion. It gives both authorities and implementers a concrete, copy-paste-ready pattern that stays consistent with the rest of the `tlgd:` / `th:` design.
+Preferring typed nodes (SKOS concepts) over free-text ranges for properties such as purpose, measurement period, unit, desired direction, etc. is the cleaner design. It gives us controlled values, bilingual labels, reuse across indicators, and a clean place for Wikidata (or ISO) alignment.
+
+### Ontology — Prefer object properties to skos:Concept
+
+```turtle
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix tlgd: <https://w3id.org/tehran-lgd/ontology#> .
+
+tlgd:Indicator a owl:Class ;
+  rdfs:label "Indicator"@en , "شاخص"@fa ;
+  rdfs:subClassOf prov:Entity ;
+  skos:exactMatch <http://www.wikidata.org/entity/Q860554> .
+
+tlgd:KPI a owl:Class ;
+  rdfs:subClassOf tlgd:Indicator ;
+  rdfs:label "Key Performance Indicator"@en , "شاخص کلیدی عملکرد"@fa ;
+  skos:exactMatch <http://www.wikidata.org/entity/Q860554> .   # same item is commonly used
+
+# --- Classification (already object properties) ---
+tlgd:hasIndicatorType a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has indicator type"@en , "دارای نوع شاخص"@fa .
+
+tlgd:hasSubjectDomain a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has subject domain"@en , "حوزه موضوعی"@fa .
+
+tlgd:hasResultsChainPosition a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has results-chain position"@en , "جایگاه در زنجیره نتیجه"@fa .
+
+tlgd:hasManagementLevel a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has management level"@en , "سطح مدیریتی"@fa .
+
+# --- Now typed instead of free text ---
+tlgd:hasPurpose a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has purpose"@en , "هدف استفاده"@fa .
+  # points to th:SchemeIndicatorPurposes
+
+tlgd:hasMeasurementPeriod a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has measurement period"@en , "دوره اندازه‌گیری"@fa .
+  # points to th:SchemeMeasurementPeriods
+
+tlgd:hasUnit a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has unit"@en , "واحد"@fa .
+  # points to th:SchemeUnits (or reuse QUDT / custom)
+
+tlgd:hasDesiredDirection a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has desired direction"@en , "جهت مطلوب"@fa .
+  # higher-is-better / lower-is-better / optimal-range
+
+tlgd:hasDisaggregationLevel a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has disaggregation level"@en , "سطح تفکیک"@fa .
+
+# Keep true free-text only where it is genuinely narrative
+tlgd:definition a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:string ;
+  rdfs:label "definition"@en , "تعریف"@fa .
+
+tlgd:formula a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:string ;
+  rdfs:label "formula"@en , "فرمول"@fa .
+
+tlgd:numerator a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:string ;
+  rdfs:label "numerator"@en , "صورت"@fa .
+
+tlgd:denominator a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:string ;
+  rdfs:label "denominator"@en , "مخرج"@fa .
+
+tlgd:currentValue a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:decimal ;
+  rdfs:label "current value"@en , "مقدار فعلی"@fa .
+
+tlgd:baselineValue a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:decimal ;
+  rdfs:label "baseline value"@en , "خط مبنا"@fa .
+
+tlgd:targetValue a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:decimal ;
+  rdfs:label "target value"@en , "مقدار هدف"@fa .
+
+tlgd:warningThreshold a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:decimal ;
+  rdfs:label "warning threshold"@en , "آستانه هشدار"@fa .
+
+tlgd:methodologyVersion a owl:DatatypeProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range xsd:string ;
+  rdfs:label "methodology version"@en , "نسخه روش‌شناسی"@fa .
+
+# Provenance / responsibility remain object properties
+tlgd:hasDataSource a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range prov:Entity .
+
+tlgd:dataOwner a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range prov:Agent .
+
+tlgd:calculationResponsible a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range prov:Agent .
+
+tlgd:hasSpatialScope a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range tlgd:AdminBoundary .
+```
+### Thesaurus — Schemes for the typed ranges + Wikidata links
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+@prefix wd:   <http://www.wikidata.org/entity/> .
+
+# --- Indicator Types ---
+th:SchemeIndicatorTypes a skos:ConceptScheme ;
+  dct:title "Indicator Types"@en , "انواع شاخص"@fa .
+
+th:Indicator a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:topConceptOf th:SchemeIndicatorTypes ;
+  skos:prefLabel "Indicator"@en , "شاخص"@fa ;
+  skos:exactMatch wd:Q860554 .          # performance indicator
+
+th:AbsoluteNumber a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Absolute Number"@en , "عدد مطلق"@fa ;
+  skos:closeMatch wd:Q427661 .          # count (or leave without if too broad)
+
+th:Ratio a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Ratio"@en , "نسبت"@fa .
+
+th:Percentage a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Percentage"@en , "درصد"@fa ;
+  skos:closeMatch wd:Q2005 .            # percentage
+
+th:Rate a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Rate"@en , "نرخ"@fa .
+
+th:Average a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Average / Mean"@en , "میانگین"@fa ;
+  skos:closeMatch wd:Q202033 .          # average
+
+th:PerCapita a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Per Capita"@en , "سرانه"@fa ;
+  skos:exactMatch wd:Q558635 .          # per capita
+
+th:RateOfChange a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Rate of Change"@en , "نرخ تغییر"@fa .
+
+th:Score a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Score"@en , "امتیاز"@fa .
+
+th:QualitativeValue a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Qualitative Value"@en , "مقدار کیفی"@fa .
+
+th:CompositeIndicatorType a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:broader th:Indicator ;
+  skos:prefLabel "Composite Indicator"@en , "شاخص ترکیبی"@fa .
+
+# --- Measurement Periods ---
+th:SchemeMeasurementPeriods a skos:ConceptScheme ;
+  dct:title "Measurement Periods"@en , "دوره‌های اندازه‌گیری"@fa .
+
+th:RealTime a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Real-time"@en , "بلادرنگ"@fa .
+th:Daily a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Daily"@en , "روزانه"@fa .
+th:Weekly a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Weekly"@en , "هفتگی"@fa .
+th:Monthly a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Monthly"@en , "ماهانه"@fa .
+th:Quarterly a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Quarterly"@en , "فصلی"@fa .
+th:Annual a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Annual"@en , "سالانه"@fa .
+
+# --- Desired Direction ---
+th:SchemeDesiredDirection a skos:ConceptScheme ;
+  dct:title "Desired Direction"@en , "جهت مطلوب"@fa .
+
+th:HigherIsBetter a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Higher is better"@en , "افزایش مطلوب"@fa .
+th:LowerIsBetter a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Lower is better"@en , "کاهش مطلوب"@fa .
+th:OptimalRange a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Optimal range"@en , "محدوده بهینه"@fa .
+
+# --- Results Chain (already sketched earlier) ---
+th:SchemeResultsChain a skos:ConceptScheme ;
+  dct:title "Results Chain Position"@en , "جایگاه در زنجیره نتیجه"@fa .
+
+th:Input a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Input"@en , "ورودی"@fa .
+th:Process a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Process"@en , "فرایند"@fa .
+th:Output a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Output"@en , "خروجی"@fa .
+th:Outcome a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Outcome"@en , "پیامد"@fa .
+th:Impact a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Impact"@en , "اثر"@fa .
+
+# --- Management Levels ---
+th:SchemeManagementLevels a skos:ConceptScheme ;
+  dct:title "Indicator Management Levels"@en , "سطوح مدیریتی شاخص"@fa .
+
+th:StrategicLevel a skos:Concept ; skos:inScheme th:SchemeManagementLevels ; skos:prefLabel "Strategic"@en , "راهبردی"@fa .
+th:TacticalLevel a skos:Concept ; skos:inScheme th:SchemeManagementLevels ; skos:prefLabel "Tactical"@en , "تاکتیکی"@fa .
+th:OperationalLevel a skos:Concept ; skos:inScheme th:SchemeManagementLevels ; skos:prefLabel "Operational"@en , "عملیاتی"@fa .
+th:CitizenTransparencyLevel a skos:Concept ; skos:inScheme th:SchemeManagementLevels ; skos:prefLabel "Citizen / Transparency"@en , "شهروندی / شفافیت"@fa .
+```
+
+### Wikidata reconciliation summary
+| Local concept | Wikidata item | Relation | Notes |
+| --- | --- | --- | --- |
+| th:Indicator / tlgd:Indicator | Q860554 (performance indicator) | skos:exactMatch | Strongest match for municipal / KPI sense |
+| th:PerCapita | Q558635 (per capita) | skos:exactMatch | Clean |
+| th:Percentage | Q2005 (percentage) | skos:closeMatch | Close enough |
+| th:Average | Q202033 (average) | skos:closeMatch | Acceptable |
+| Most other types (Ratio, Rate, Absolute Number, Composite…) | — | — | No precise dedicated items; keep local and add skos:scopeNote |
+| Results-chain terms | Logic-model literature exists but no single stable Q-items | — | Keep as local controlled concepts |
+
+
+This version maximises controlled vocabulary use while still allowing free-text only for genuinely narrative fields (definition, formula, numerator/denominator). Wikidata links are added where they are reliable; others can be filled in later as the thesaurus grows.
+
+```turtle
+tres:indicator_green_space_per_capita a tlgd:Indicator ;
+  rdfs:label "سرانه فضای سبز"@fa , "Green space per capita"@en ;
+  tlgd:indicatorCode "ENV-GS-01" ;
+  tlgd:hasIndicatorType th:PerCapita ;
+  tlgd:hasMeasurementPeriod th:Annual ;
+  tlgd:hasDesiredDirection th:HigherIsBetter ;
+  tlgd:hasUnit th:SquareMeterPerPerson ;   # from a units scheme
+  tlgd:currentValue "23.0"^^xsd:decimal ;
+  tlgd:baselineValue "18.5"^^xsd:decimal ;
+  tlgd:targetValue "25.0"^^xsd:decimal ;
+  tlgd:hasSpatialScope tres:district_20 .
+```
+
+### class hierarchy, constraints and controlls(SHACL)
+**Good concern.** Using bare `skos:Concept` as the range for properties like `hasIndicatorType` is too loose. It invites uncontrolled values, makes validation harder, and can drift into the “comprehensive trap” (everything becomes a concept, nothing is constrained).
+
+At the same time, creating a full class hierarchy for every value list is usually overkill and less flexible than a controlled vocabulary.
+
+#### Recommended pattern
+
+**Keep the range as `skos:Concept`, but constrain it tightly with a dedicated ConceptScheme + SHACL (or equivalent documentation + tooling).**
+
+This gives you:
+
+- Precise, manageable lists (Indicator Types, Measurement Periods, Desired Direction, Subject Domains, etc.)
+- Easy bilingual labels, scope notes, and Wikidata links
+- Ability to add or refine terms without changing the ontology class structure
+- Validation that rejects values outside the intended scheme
+
+#### Ontology side (still lean)
+
+```turtle
+tlgd:hasIndicatorType a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has indicator type"@en , "دارای نوع شاخص"@fa ;
+  rdfs:comment "Must be a concept from th:SchemeIndicatorTypes."@en .
+```
+
+(The same pattern for `hasMeasurementPeriod`, `hasDesiredDirection`, `hasSubjectDomain`, etc.)
+
+#### Thesaurus side (the actual controlled list)
+
+```turtle
+th:SchemeIndicatorTypes a skos:ConceptScheme ;
+  dct:title "Indicator Types"@en , "انواع شاخص"@fa .
+
+th:AbsoluteNumber a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:topConceptOf th:SchemeIndicatorTypes ;
+  skos:prefLabel "Absolute Number"@en , "عدد مطلق"@fa .
+
+th:Percentage a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:prefLabel "Percentage"@en , "درصد"@fa .
+# ... other types
+```
+
+##### SHACL shape (the real constraint with cardinality restriction)
+
+```turtle
+tlgd:IndicatorShape a sh:NodeShape ;
+  sh:targetClass tlgd:Indicator ;
+  sh:property [
+    sh:path tlgd:hasIndicatorType ;
+    sh:class skos:Concept ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:or (
+      [ sh:hasValue th:AbsoluteNumber ]
+      [ sh:hasValue th:Ratio ]
+      [ sh:hasValue th:Percentage ]
+      # or, more maintainably:
+      # use a SPARQL constraint or a custom vocabulary check
+    )
+  ] .
+```
+
+A cleaner long-term SHACL approach is a SPARQL constraint or a simple “must be inScheme” check if your validator supports it. Many teams simply document the expected scheme and enforce it in the ETL / loading pipeline.
+
+#### When to be more specific than `skos:Concept`
+
+| Situation | Suggestion |
+|-----------|------------|
+| Small, stable list (Indicator Types, Desired Direction, Measurement Period) | Dedicated ConceptScheme + SHACL or pipeline check. Range stays `skos:Concept`. |
+| Hierarchical domain that will grow (Subject Domains, Waste Management Objects, etc.) | Same: dedicated scheme with `skos:broader` / `skos:narrower`. Still range `skos:Concept`. |
+| Truly structural, with its own properties and identity (an Indicator instance, a Data Source, an Agent) | Make it an OWL class (`tlgd:Indicator`, `prov:Agent`, etc.). |
+| You need hard OWL reasoning over the values themselves | Rarely worth it. Prefer SKOS + SHACL. |
+
+#### Avoiding the comprehensive trap
+
+- Create a new ConceptScheme only when you have a clear, recurring set of values that will be reused across many indicators.
+- Prefer a handful of focused schemes (Indicator Types, Subject Domains, Measurement Periods, Desired Direction, Results Chain, Management Levels) over dozens of micro-lists.
+- Allow free-text only for genuinely narrative fields (definition, formula, scope notes).
+- Start with the terms that appear in the book’s tables; add deeper hierarchy only when you have real instances that need it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Thesaurus — Indicator Types + supporting small schemes
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+@prefix wd:   <http://www.wikidata.org/entity/> .
+
+# ----- Indicator Types -----
+th:SchemeIndicatorTypes a skos:ConceptScheme ;
+  dct:title "Indicator Types"@en , "انواع شاخص"@fa .
+
+th:Indicator a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:topConceptOf th:SchemeIndicatorTypes ;
+  skos:prefLabel "Indicator"@en , "شاخص"@fa ;
+  skos:exactMatch wd:Q860554 .
+
+th:AbsoluteNumber a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Absolute Number"@en , "عدد مطلق"@fa .
+th:Ratio a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Ratio"@en , "نسبت"@fa .
+th:Percentage a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Percentage"@en , "درصد"@fa ; skos:closeMatch wd:Q2005 .
+th:Rate a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Rate"@en , "نرخ"@fa .
+th:Average a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Average / Mean"@en , "میانگین"@fa ; skos:closeMatch wd:Q202033 .
+th:PerCapita a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Per Capita"@en , "سرانه"@fa ; skos:exactMatch wd:Q558635 .
+th:RateOfChange a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Rate of Change"@en , "نرخ تغییر"@fa .
+th:Score a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Score"@en , "امتیاز"@fa .
+th:QualitativeValue a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Qualitative Value"@en , "مقدار کیفی"@fa .
+th:CompositeIndicatorType a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Composite Indicator"@en , "شاخص ترکیبی"@fa .
+
+# ----- Measurement Periods -----
+th:SchemeMeasurementPeriods a skos:ConceptScheme ;
+  dct:title "Measurement Periods"@en , "دوره‌های اندازه‌گیری"@fa .
+th:RealTime a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Real-time"@en , "بلادرنگ"@fa .
+th:Daily a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Daily"@en , "روزانه"@fa .
+th:Monthly a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Monthly"@en , "ماهانه"@fa .
+th:Annual a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Annual"@en , "سالانه"@fa .
+
+# ----- Desired Direction -----
+th:SchemeDesiredDirection a skos:ConceptScheme ;
+  dct:title "Desired Direction"@en , "جهت مطلوب"@fa .
+th:HigherIsBetter a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Higher is better"@en , "افزایش مطلوب"@fa .
+th:LowerIsBetter a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Lower is better"@en , "کاهش مطلوب"@fa .
+th:OptimalRange a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Optimal range"@en , "محدوده بهینه"@fa .
+
+# ----- Indicator Roles (Core / Supporting) -----
+th:SchemeIndicatorRoles a skos:ConceptScheme ;
+  dct:title "Indicator Roles"@en , "نقش شاخص"@fa .
+th:CoreIndicator a skos:Concept ; skos:inScheme th:SchemeIndicatorRoles ; skos:prefLabel "Core Indicator"@en , "شاخص اصلی"@fa .
+th:SupportingIndicator a skos:Concept ; skos:inScheme th:SchemeIndicatorRoles ; skos:prefLabel "Supporting Indicator"@en , "شاخص پشتیبانی"@fa .
+```
+
+### Expanded Subject Domains scheme (with narrower children from the book)
+
+```turtle
+th:SchemeSubjectDomains a skos:ConceptScheme ;
+  dct:title "Urban Service & ISO Subject Domains"@en , "حوزه‌های موضوعی خدمات شهری و ایزو"@fa .
+
+# Top-level domains
+th:Housing a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Housing"@en , "اسکان"@fa .
+th:Health a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Health"@en , "سلامت"@fa .
+th:SolidWaste a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Solid Waste"@en , "پسماند جامد"@fa .
+th:Water a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Water"@en , "آب"@fa .
+th:Wastewater a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Wastewater"@en , "فاضلاب"@fa .
+th:Transport a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Transport"@en , "حمل و نقل"@fa .
+th:Energy a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Energy"@en , "انرژی"@fa .
+th:EnvironmentClimate a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Environment & Climate"@en , "محیط‌زیست و تغییر اقلیم"@fa .
+th:Governance a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Governance"@en , "حکمرانی"@fa .
+th:Finance a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Finance"@en , "امور مالی"@fa .
+th:Education a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Education"@en , "آموزش"@fa .
+th:SportsCulture a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Sports & Culture"@en , "ورزش و فرهنگ"@fa .
+th:Telecommunications a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Telecommunications"@en , "مخابرات / ارتباطات"@fa .
+th:UrbanPlanning a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Urban Planning"@en , "برنامه‌ریزی شهری"@fa .
+th:Safety a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Safety"@en , "ایمنی"@fa .
+th:AgricultureFoodSecurity a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Agriculture & Food Security"@en , "کشاورزی و امنیت غذایی"@fa .
+
+# ----- Narrower children (selected from the book’s indicator lists) -----
+
+# Housing
+th:InadequateHousing a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Housing ;
+  skos:prefLabel "Inadequate Housing"@en , "اسکان نامناسب"@fa .
+th:AffordableHousing a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Housing ;
+  skos:prefLabel "Affordable Housing"@en , "مسکن قابل استطاعت"@fa .
+th:Homelessness a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Housing ;
+  skos:prefLabel "Homelessness"@en , "بی‌خانمانی"@fa .
+
+# Health
+th:LifeExpectancy a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Life Expectancy"@en , "امید به زندگی"@fa .
+th:HospitalBeds a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Hospital Beds"@en , "تخت‌های بیمارستانی"@fa .
+th:Physicians a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Physicians"@en , "پزشکان"@fa .
+th:UnderFiveMortality a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Under-five Mortality"@en , "مرگ و میر کودکان زیر پنج سال"@fa .
+
+# Solid Waste
+th:RegularWasteCollection a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Regular Waste Collection"@en , "جمع‌آوری منظم پسماند"@fa .
+th:WasteRecycling a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Waste Recycling"@en , "بازیافت پسماند"@fa .
+th:SanitaryLandfill a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Sanitary Landfill"@en , "دفن بهداشتی"@fa .
+th:WasteToEnergy a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Waste to Energy"@en , "تبدیل پسماند به انرژی"@fa .
+
+# Water
+th:DrinkingWaterAccess a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Drinking Water Access"@en , "دسترسی به آب آشامیدنی"@fa .
+th:ImprovedWaterSource a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Improved Water Source"@en , "منبع آبی بهبودیافته"@fa .
+th:DomesticWaterConsumption a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Domestic Water Consumption"@en , "مصرف آب خانگی"@fa .
+th:WaterQualityCompliance a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Water Quality Compliance"@en , "انطباق کیفیت آب"@fa .
+
+# Transport
+th:PublicTransportCoverage a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Transport ;
+  skos:prefLabel "Public Transport Coverage"@en , "پوشش حمل و نقل عمومی"@fa .
+th:LowEmissionVehicles a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Transport ;
+  skos:prefLabel "Low-Emission Vehicles"@en , "وسایل نقلیه کم‌انتشار"@fa .
+th:RealTimeTrafficInfo a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Transport ;
+  skos:prefLabel "Real-time Traffic Information"@en , "اطلاعات ترافیکی بلادرنگ"@fa .
+
+# Energy
+th:EnergyFromWaste a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Energy ;
+  skos:prefLabel "Energy from Waste"@en , "انرژی از پسماند"@fa .
+th:SmartEnergyMeters a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Energy ;
+  skos:prefLabel "Smart Energy Meters"@en , "کنتور هوشمند انرژی"@fa .
+th:StreetLightingManagement a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Energy ;
+  skos:prefLabel "Street Lighting Management"@en , "مدیریت روشنایی معابر"@fa .
+
+# Governance
+th:OpenData a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Governance ;
+  skos:prefLabel "Open Data"@en , "داده باز"@fa .
+th:OnlineServices a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Governance ;
+  skos:prefLabel "Online Services"@en , "خدمات آنلاین"@fa .
+th:CitizenParticipation a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Governance ;
+  skos:prefLabel "Citizen Participation"@en , "مشارکت شهروندان"@fa .
+
+# Additional narrower examples can be added the same way as you process more indicator lists.
+```
+
+### Usage example
+
+```turtle
+tres:ind_green_space_per_capita a tlgd:Indicator ;
+  tlgd:indicatorCode "ENV-GS-01" ;
+  tlgd:hasIndicatorType th:PerCapita ;
+  tlgd:hasSubjectDomain th:EnvironmentClimate ;
+  tlgd:hasMeasurementPeriod th:Annual ;
+  tlgd:hasDesiredDirection th:HigherIsBetter ;
+  tlgd:indicatorRole th:CoreIndicator ;
+  tlgd:currentValue "23.0"^^xsd:decimal .
+```
+
+This keeps the ontology stable, puts the decomposition work in the thesaurus, and gives you a clear place to grow the Subject Domains hierarchy as you continue extracting from the source book.
+
+### More complete example
+
+```turtle
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix tlgd: <https://w3id.org/tehran-lgd/ontology#> .
+@prefix th:   <https://w3id.org/tehran/thesaurus#> .
+@prefix wd:   <http://www.wikidata.org/entity/> .
+
+# =============================================================================
+# ONTOLOGY
+# =============================================================================
+
+tlgd:Indicator a owl:Class ;
+  rdfs:label "Indicator"@en , "شاخص"@fa ;
+  rdfs:subClassOf prov:Entity ;
+  skos:exactMatch wd:Q860554 .
+
+tlgd:KPI a owl:Class ;
+  rdfs:subClassOf tlgd:Indicator ;
+  rdfs:label "Key Performance Indicator"@en , "شاخص کلیدی عملکرد"@fa ;
+  skos:exactMatch wd:Q860554 .
+
+tlgd:CompositeIndicator a owl:Class ;
+  rdfs:subClassOf tlgd:Indicator ;
+  rdfs:label "Composite Indicator"@en , "شاخص ترکیبی"@fa .
+
+# --- Properties (range = skos:Concept; constrained by scheme) ---
+tlgd:hasIndicatorType a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range skos:Concept ;
+  rdfs:label "has indicator type"@en , "دارای نوع شاخص"@fa ;
+  rdfs:comment "Must belong to th:SchemeIndicatorTypes."@en .
+
+tlgd:hasSubjectDomain a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range skos:Concept ;
+  rdfs:label "has subject domain"@en , "حوزه موضوعی"@fa ;
+  rdfs:comment "Must belong to th:SchemeSubjectDomains."@en .
+
+tlgd:hasMeasurementPeriod a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range skos:Concept ;
+  rdfs:label "has measurement period"@en , "دوره اندازه‌گیری"@fa ;
+  rdfs:comment "Must belong to th:SchemeMeasurementPeriods."@en .
+
+tlgd:hasDesiredDirection a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range skos:Concept ;
+  rdfs:label "has desired direction"@en , "جهت مطلوب"@fa ;
+  rdfs:comment "Must belong to th:SchemeDesiredDirection."@en .
+
+tlgd:hasResultsChainPosition a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range skos:Concept ;
+  rdfs:label "has results-chain position"@en , "جایگاه در زنجیره نتیجه"@fa ;
+  rdfs:comment "Must belong to th:SchemeResultsChain."@en .
+
+tlgd:hasManagementLevel a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range skos:Concept ;
+  rdfs:label "has management level"@en , "سطح مدیریتی"@fa ;
+  rdfs:comment "Must belong to th:SchemeManagementLevels."@en .
+
+tlgd:indicatorRole a owl:ObjectProperty ;
+  rdfs:domain tlgd:Indicator ; rdfs:range skos:Concept ;
+  rdfs:label "indicator role"@en , "نقش شاخص"@fa ;
+  rdfs:comment "Must belong to th:SchemeIndicatorRoles (Core / Supporting)."@en .
+
+# Narrative / numeric fields
+tlgd:indicatorCode a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:string .
+tlgd:definition a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:string .
+tlgd:formula a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:string .
+tlgd:numerator a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:string .
+tlgd:denominator a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:string .
+tlgd:currentValue a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:decimal .
+tlgd:baselineValue a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:decimal .
+tlgd:targetValue a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:decimal .
+tlgd:warningThreshold a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:decimal .
+tlgd:methodologyVersion a owl:DatatypeProperty ; rdfs:domain tlgd:Indicator ; rdfs:range xsd:string .
+
+tlgd:hasDataSource a owl:ObjectProperty ; rdfs:domain tlgd:Indicator ; rdfs:range prov:Entity .
+tlgd:dataOwner a owl:ObjectProperty ; rdfs:domain tlgd:Indicator ; rdfs:range prov:Agent .
+tlgd:calculationResponsible a owl:ObjectProperty ; rdfs:domain tlgd:Indicator ; rdfs:range prov:Agent .
+tlgd:hasSpatialScope a owl:ObjectProperty ; rdfs:domain tlgd:Indicator ; rdfs:range tlgd:AdminBoundary .
+
+# =============================================================================
+# THESAURUS
+# =============================================================================
+
+# ----- Indicator Types -----
+th:SchemeIndicatorTypes a skos:ConceptScheme ;
+  dct:title "Indicator Types"@en , "انواع شاخص"@fa .
+
+th:Indicator a skos:Concept ;
+  skos:inScheme th:SchemeIndicatorTypes ;
+  skos:topConceptOf th:SchemeIndicatorTypes ;
+  skos:prefLabel "Indicator"@en , "شاخص"@fa ;
+  skos:exactMatch wd:Q860554 .
+
+th:AbsoluteNumber a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Absolute Number"@en , "عدد مطلق"@fa .
+th:Ratio a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Ratio"@en , "نسبت"@fa .
+th:Percentage a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Percentage"@en , "درصد"@fa ; skos:closeMatch wd:Q2005 .
+th:Rate a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Rate"@en , "نرخ"@fa .
+th:Average a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Average / Mean"@en , "میانگین"@fa ; skos:closeMatch wd:Q202033 .
+th:PerCapita a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Per Capita"@en , "سرانه"@fa ; skos:exactMatch wd:Q558635 .
+th:RateOfChange a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Rate of Change"@en , "نرخ تغییر"@fa .
+th:Score a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Score"@en , "امتیاز"@fa .
+th:QualitativeValue a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Qualitative Value"@en , "مقدار کیفی"@fa .
+th:CompositeIndicatorType a skos:Concept ; skos:inScheme th:SchemeIndicatorTypes ; skos:broader th:Indicator ;
+  skos:prefLabel "Composite Indicator"@en , "شاخص ترکیبی"@fa .
+
+# ----- Measurement Periods -----
+th:SchemeMeasurementPeriods a skos:ConceptScheme ;
+  dct:title "Measurement Periods"@en , "دوره‌های اندازه‌گیری"@fa .
+th:RealTime a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Real-time"@en , "بلادرنگ"@fa .
+th:Daily a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Daily"@en , "روزانه"@fa .
+th:Monthly a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Monthly"@en , "ماهانه"@fa .
+th:Annual a skos:Concept ; skos:inScheme th:SchemeMeasurementPeriods ; skos:prefLabel "Annual"@en , "سالانه"@fa .
+
+# ----- Desired Direction -----
+th:SchemeDesiredDirection a skos:ConceptScheme ;
+  dct:title "Desired Direction"@en , "جهت مطلوب"@fa .
+th:HigherIsBetter a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Higher is better"@en , "افزایش مطلوب"@fa .
+th:LowerIsBetter a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Lower is better"@en , "کاهش مطلوب"@fa .
+th:OptimalRange a skos:Concept ; skos:inScheme th:SchemeDesiredDirection ; skos:prefLabel "Optimal range"@en , "محدوده بهینه"@fa .
+
+# ----- Indicator Roles -----
+th:SchemeIndicatorRoles a skos:ConceptScheme ;
+  dct:title "Indicator Roles"@en , "نقش شاخص"@fa .
+th:CoreIndicator a skos:Concept ; skos:inScheme th:SchemeIndicatorRoles ; skos:prefLabel "Core Indicator"@en , "شاخص اصلی"@fa .
+th:SupportingIndicator a skos:Concept ; skos:inScheme th:SchemeIndicatorRoles ; skos:prefLabel "Supporting Indicator"@en , "شاخص پشتیبانی"@fa .
+
+# ----- Results Chain -----
+th:SchemeResultsChain a skos:ConceptScheme ;
+  dct:title "Results Chain Position"@en , "جایگاه در زنجیره نتیجه"@fa .
+th:Input a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Input"@en , "ورودی"@fa .
+th:Process a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Process"@en , "فرایند"@fa .
+th:Output a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Output"@en , "خروجی"@fa .
+th:Outcome a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Outcome"@en , "پیامد"@fa .
+th:Impact a skos:Concept ; skos:inScheme th:SchemeResultsChain ; skos:prefLabel "Impact"@en , "اثر"@fa .
+
+# ----- Management Levels -----
+th:SchemeManagementLevels a skos:ConceptScheme ;
+  dct:title "Indicator Management Levels"@en , "سطوح مدیریتی شاخص"@fa .
+th:StrategicLevel a skos:Concept ; skos:inScheme th:SchemeManagementLevels ; skos:prefLabel "Strategic"@en , "راهبردی"@fa .
+th:TacticalLevel a skos:Concept ; skos:inScheme th:SchemeManagementLevels ; skos:prefLabel "Tactical"@en , "تاکتیکی"@fa .
+th:OperationalLevel a skos:Concept ; skos:inScheme th:SchemeManagementLevels ; skos:prefLabel "Operational"@en , "عملیاتی"@fa .
+th:CitizenTransparencyLevel a skos:Concept ; skos:inScheme th:SchemeManagementLevels ; skos:prefLabel "Citizen / Transparency"@en , "شهروندی / شفافیت"@fa .
+
+# =============================================================================
+# SUBJECT DOMAINS (expanded with narrower children)
+# =============================================================================
+
+th:SchemeSubjectDomains a skos:ConceptScheme ;
+  dct:title "Urban Service & ISO Subject Domains"@en , "حوزه‌های موضوعی خدمات شهری و ایزو"@fa .
+
+# --- Top-level ---
+th:Housing a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Housing"@en , "اسکان"@fa .
+th:Health a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Health"@en , "سلامت"@fa .
+th:SolidWaste a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Solid Waste"@en , "پسماند جامد"@fa .
+th:Water a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Water"@en , "آب"@fa .
+th:Wastewater a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Wastewater"@en , "فاضلاب"@fa .
+th:Transport a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Transport"@en , "حمل و نقل"@fa .
+th:Energy a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Energy"@en , "انرژی"@fa .
+th:EnvironmentClimate a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Environment & Climate"@en , "محیط‌زیست و تغییر اقلیم"@fa .
+th:Governance a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Governance"@en , "حکمرانی"@fa .
+th:Finance a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Finance"@en , "امور مالی"@fa .
+th:Education a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Education"@en , "آموزش"@fa .
+th:SportsCulture a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Sports & Culture"@en , "ورزش و فرهنگ"@fa .
+th:Telecommunications a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Telecommunications"@en , "مخابرات / ارتباطات"@fa .
+th:UrbanPlanning a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Urban Planning"@en , "برنامه‌ریزی شهری"@fa .
+th:Safety a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Safety"@en , "ایمنی"@fa .
+th:AgricultureFoodSecurity a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:topConceptOf th:SchemeSubjectDomains ;
+  skos:prefLabel "Agriculture & Food Security"@en , "کشاورزی و امنیت غذایی"@fa .
+
+# --- Narrower children ---
+
+# Housing
+th:InadequateHousing a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Housing ;
+  skos:prefLabel "Inadequate Housing"@en , "اسکان نامناسب"@fa .
+th:AffordableHousing a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Housing ;
+  skos:prefLabel "Affordable Housing"@en , "مسکن قابل استطاعت"@fa .
+th:Homelessness a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Housing ;
+  skos:prefLabel "Homelessness"@en , "بی‌خانمانی"@fa .
+
+# Health
+th:LifeExpectancy a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Life Expectancy"@en , "امید به زندگی"@fa .
+th:HospitalBeds a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Hospital Beds"@en , "تخت‌های بیمارستانی"@fa .
+th:Physicians a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Physicians"@en , "پزشکان"@fa .
+th:UnderFiveMortality a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Under-five Mortality"@en , "مرگ و میر کودکان زیر پنج سال"@fa .
+th:NursesMidwives a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Health ;
+  skos:prefLabel "Nurses and Midwives"@en , "پرستار و ماما"@fa .
+
+# Solid Waste
+th:RegularWasteCollection a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Regular Waste Collection"@en , "جمع‌آوری منظم پسماند"@fa .
+th:WasteRecycling a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Waste Recycling"@en , "بازیافت پسماند"@fa .
+th:SanitaryLandfill a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Sanitary Landfill"@en , "دفن بهداشتی"@fa .
+th:WasteToEnergy a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Waste to Energy"@en , "تبدیل پسماند به انرژی"@fa .
+th:OpenDumping a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SolidWaste ;
+  skos:prefLabel "Open Dumping"@en , "دفع روباز"@fa .
+
+# Water
+th:DrinkingWaterAccess a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Drinking Water Access"@en , "دسترسی به آب آشامیدنی"@fa .
+th:ImprovedWaterSource a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Improved Water Source"@en , "منبع آبی بهبودیافته"@fa .
+th:DomesticWaterConsumption a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Domestic Water Consumption"@en , "مصرف آب خانگی"@fa .
+th:WaterQualityCompliance a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Water Quality Compliance"@en , "انطباق کیفیت آب"@fa .
+th:WaterInterruption a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Water ;
+  skos:prefLabel "Water Interruption Hours"@en , "ساعات قطعی آب"@fa .
+
+# Wastewater
+th:WastewaterTreatment a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Wastewater ;
+  skos:prefLabel "Wastewater Treatment"@en , "تصفیه فاضلاب"@fa .
+th:WastewaterReuse a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Wastewater ;
+  skos:prefLabel "Wastewater Reuse"@en , "استفاده مجدد از فاضلاب"@fa .
+th:CentralizedTreatment a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Wastewater ;
+  skos:prefLabel "Centralized Treatment"@en , "تصفیه متمرکز"@fa .
+
+# Transport
+th:PublicTransportCoverage a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Transport ;
+  skos:prefLabel "Public Transport Coverage"@en , "پوشش حمل و نقل عمومی"@fa .
+th:LowEmissionVehicles a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Transport ;
+  skos:prefLabel "Low-Emission Vehicles"@en , "وسایل نقلیه کم‌انتشار"@fa .
+th:RealTimeTrafficInfo a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Transport ;
+  skos:prefLabel "Real-time Traffic Information"@en , "اطلاعات ترافیکی بلادرنگ"@fa .
+th:SharedMobility a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Transport ;
+  skos:prefLabel "Shared Mobility"@en , "حمل و نقل اشتراکی"@fa .
+th:SmartTrafficLights a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Transport ;
+  skos:prefLabel "Smart Traffic Lights"@en , "چراغ‌های راهنمایی هوشمند"@fa .
+
+# Energy
+th:EnergyFromWaste a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Energy ;
+  skos:prefLabel "Energy from Waste"@en , "انرژی از پسماند"@fa .
+th:SmartEnergyMeters a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Energy ;
+  skos:prefLabel "Smart Energy Meters"@en , "کنتور هوشمند انرژی"@fa .
+th:StreetLightingManagement a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Energy ;
+  skos:prefLabel "Street Lighting Management"@en , "مدیریت روشنایی معابر"@fa .
+th:DecentralizedEnergy a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Energy ;
+  skos:prefLabel "Decentralized Energy"@en , "تولید برق غیرمتمرکز"@fa .
+th:EVChargingStations a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Energy ;
+  skos:prefLabel "EV Charging Stations"@en , "ایستگاه‌های شارژ خودرو برقی"@fa .
+
+# Environment & Climate
+th:AirQualityMonitoring a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:EnvironmentClimate ;
+  skos:prefLabel "Air Quality Monitoring"@en , "پایش کیفیت هوا"@fa .
+th:GreenBuildings a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:EnvironmentClimate ;
+  skos:prefLabel "Green Buildings"@en , "ساختمان‌های سبز"@fa .
+
+# Governance
+th:OpenData a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Governance ;
+  skos:prefLabel "Open Data"@en , "داده باز"@fa .
+th:OnlineServices a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Governance ;
+  skos:prefLabel "Online Services"@en , "خدمات آنلاین"@fa .
+th:CitizenParticipation a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Governance ;
+  skos:prefLabel "Citizen Participation"@en , "مشارکت شهروندان"@fa .
+th:OnlinePermits a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Governance ;
+  skos:prefLabel "Online Permits"@en , "مجوزهای آنلاین"@fa .
+
+# Finance
+th:ElectronicInvoicing a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Finance ;
+  skos:prefLabel "Electronic Invoicing"@en , "فاکتور الکترونیکی"@fa .
+th:RevenueCollection a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Finance ;
+  skos:prefLabel "Revenue Collection"@en , "جمع‌آوری درآمد"@fa .
+
+# Education
+th:DigitalSkills a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Education ;
+  skos:prefLabel "Digital Skills"@en , "مهارت‌های دیجیتال"@fa .
+th:STEMGraduates a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Education ;
+  skos:prefLabel "STEM Graduates"@en , "فارغ‌التحصیلان STEM"@fa .
+
+# Sports & Culture
+th:CulturalFacilities a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SportsCulture ;
+  skos:prefLabel "Cultural Facilities"@en , "تأسیسات فرهنگی"@fa .
+th:OnlineCulturalBookings a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SportsCulture ;
+  skos:prefLabel "Online Cultural Bookings"@en , "رزرو آنلاین تأسیسات فرهنگی"@fa .
+th:DigitizedCulturalRecords a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SportsCulture ;
+  skos:prefLabel "Digitized Cultural Records"@en , "سوابق فرهنگی دیجیتال‌شده"@fa .
+th:PublicLibraryUsers a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:SportsCulture ;
+  skos:prefLabel "Public Library Users"@en , "کاربران کتابخانه عمومی"@fa .
+
+# Telecommunications
+th:BroadbandAccess a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Telecommunications ;
+  skos:prefLabel "Broadband Access"@en , "دسترسی به اینترنت پهن‌باند"@fa .
+th:MunicipalInternetCoverage a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Telecommunications ;
+  skos:prefLabel "Municipal Internet Coverage"@en , "پوشش اینترنت شهرداری"@fa .
+th:CoverageGaps a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Telecommunications ;
+  skos:prefLabel "Coverage Gaps"@en , "مناطق بدون پوشش"@fa .
+
+# Urban Planning
+th:ParticipatoryPlanning a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:UrbanPlanning ;
+  skos:prefLabel "Participatory Planning"@en , "برنامه‌ریزی مشارکتی"@fa .
+th:OnlineBuildingPermits a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:UrbanPlanning ;
+  skos:prefLabel "Online Building Permits"@en , "مجوز ساختمانی آنلاین"@fa .
+
+# Safety
+th:Firefighters a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Safety ;
+  skos:prefLabel "Firefighters"@en , "آتش‌نشانان"@fa .
+th:PoliceOfficers a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Safety ;
+  skos:prefLabel "Police Officers"@en , "نیروهای پلیس"@fa .
+th:EmergencyResponseTime a skos:Concept ; skos:inScheme th:SchemeSubjectDomains ; skos:broader th:Safety ;
+  skos:prefLabel "Emergency Response Time"@en , "زمان پاسخگویی اضطراری"@fa .
+```
+#### Minimum instance example
+
+```turtle
+tres:ind_green_space_per_capita a tlgd:Indicator ;
+  tlgd:indicatorCode "ENV-GS-01" ;
+  tlgd:hasIndicatorType th:PerCapita ;
+  tlgd:hasSubjectDomain th:EnvironmentClimate ;
+  tlgd:hasMeasurementPeriod th:Annual ;
+  tlgd:hasDesiredDirection th:HigherIsBetter ;
+  tlgd:indicatorRole th:CoreIndicator ;
+  tlgd:currentValue "23.0"^^xsd:decimal .
+
+```
+
+#### Hierarchical structure of oue sample Ontology
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Indicator {
+        +indicatorCode
+        +definition
+        +formula
+        +currentValue
+        +baselineValue
+        +targetValue
+    }
+
+    class KPI
+    class CompositeIndicator
+
+    class Agent
+    class Entity
+    class AdminBoundary
+
+    Indicator <|-- KPI
+    Indicator <|-- CompositeIndicator
+    Indicator --> prov_Entity : subClassOf
+
+    Indicator --> skos_Concept : hasIndicatorType
+    Indicator --> skos_Concept : hasSubjectDomain
+    Indicator --> skos_Concept : hasMeasurementPeriod
+    Indicator --> skos_Concept : hasDesiredDirection
+    Indicator --> skos_Concept : hasResultsChainPosition
+    Indicator --> skos_Concept : hasManagementLevel
+    Indicator --> skos_Concept : indicatorRole
+
+    Indicator --> Agent : dataOwner
+    Indicator --> Agent : calculationResponsible
+    Indicator --> Entity : hasDataSource
+    Indicator --> AdminBoundary : hasSpatialScope
+
+    class SchemeIndicatorTypes {
+        AbsoluteNumber
+        Ratio
+        Percentage
+        Rate
+        Average
+        PerCapita
+        RateOfChange
+        Score
+        QualitativeValue
+        CompositeIndicatorType
+    }
+
+    class SchemeSubjectDomains {
+        Housing
+        Health
+        SolidWaste
+        Water
+        Wastewater
+        Transport
+        Energy
+        EnvironmentClimate
+        Governance
+        Finance
+        Education
+        SportsCulture
+        Telecommunications
+        UrbanPlanning
+        Safety
+        AgricultureFoodSecurity
+    }
+
+    class SchemeMeasurementPeriods {
+        RealTime
+        Daily
+        Monthly
+        Annual
+    }
+
+    class SchemeDesiredDirection {
+        HigherIsBetter
+        LowerIsBetter
+        OptimalRange
+    }
+
+    class SchemeIndicatorRoles {
+        CoreIndicator
+        SupportingIndicator
+    }
+
+    class SchemeResultsChain {
+        Input
+        Process
+        Output
+        Outcome
+        Impact
+    }
+
+    class SchemeManagementLevels {
+        StrategicLevel
+        TacticalLevel
+        OperationalLevel
+        CitizenTransparencyLevel
+    }
+
+    skos_Concept <|-- SchemeIndicatorTypes
+    skos_Concept <|-- SchemeSubjectDomains
+    skos_Concept <|-- SchemeMeasurementPeriods
+    skos_Concept <|-- SchemeDesiredDirection
+    skos_Concept <|-- SchemeIndicatorRoles
+    skos_Concept <|-- SchemeResultsChain
+    skos_Concept <|-- SchemeManagementLevels
+
+    note for Indicator "Range of classification properties is skos:Concept\nconstrained to the corresponding ConceptScheme"
+
+```
+
 
 ## 9. Roadmap & Next Steps (`v0.1.0-demo` Readiness)
 
